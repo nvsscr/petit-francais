@@ -15,6 +15,7 @@ A picture-and-voice app that helps a 3-year-old learn the French he needs at *é
 - Each phrase has its own illustrated scene showing the same little boy and the same maîtresse.
 - **One voice, lots of noise:** every phrase is read by the same young voice. There's no spoken praise: right answers, wins, Poussin and the sun set off sound effects, confetti and a dancing chick instead.
 - **Smart games:** each phrase remembers how well he knows it. Known phrases come back less often, mistakes come back 2 questions later, and the same phrase is never asked twice in a row (even across games).
+- The **Plein écran** button hides the browser bars (on iPhone: Share → Add to Home Screen).
 - The Parents panel sets the speed, the number of pictures per question, and whether to show the written word.
 
 ## Run it
@@ -31,6 +32,8 @@ Then go to http://localhost:8765. It also works on GitHub Pages: in Settings →
 
 | Path | What |
 |---|---|
+| `guide.html` | A short guide in French for parents and teachers. |
+| `manifest.json` | Lets it be added to a phone's home screen and open full screen. |
 | `petit-francais.html` | The whole app (HTML, CSS and JS in one file). Phrases are in the `/*DATA*/` block. |
 | `scene/` | Illustrated scenes, one per phrase (generated with ChatGPT, cropped to 400×400). |
 | `img/` | Decoration and fallback pictures: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), MIT licence. |

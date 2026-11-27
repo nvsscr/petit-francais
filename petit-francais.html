@@ -2,6 +2,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Petit Français</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Petit Français">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/hatching-chick.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
@@ -285,24 +291,27 @@ body.flash .app { animation: flashy .6s ease-out; }
       <div class="logo"><img src="img/hatching-chick.png" alt=""></div>
       <b class="ol">Petit Français</b>
     </div>
-    <button class="chip stars" id="starChip" type="button" aria-label="Stars earned"><img src="img/star.png" alt=""><span id="starCount">0</span></button>
+    <button class="chip stars" id="starChip" type="button" aria-label="Étoiles gagnées"><img src="img/star.png" alt=""><span id="starCount">0</span></button>
     <button class="chip" id="parentBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="panel">Parents</button>
+    <button class="chip" id="fsBtn" type="button" aria-pressed="false" aria-label="Plein écran" hidden><span aria-hidden="true">⛶</span><span id="fsTxt">Plein écran</span></button>
   </header>
 
   <div class="notice" id="notice" hidden></div>
 
   <section class="panel" id="panel" hidden>
-    <h3>Parent settings</h3>
-    <label>Speaking speed
-      <span class="seg" id="speedSeg"><button type="button" data-v="0.8">Slow</button><button type="button" data-v="1">Normal</button></span>
+    <h3>Réglages</h3>
+    <label>Vitesse de la voix
+      <span class="seg" id="speedSeg"><button type="button" data-v="0.8">Lente</button><button type="button" data-v="1">Normale</button></span>
     </label>
-    <label>Pictures per question in games
+    <label>Images par question dans les jeux
       <span class="seg" id="optSeg"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></span>
     </label>
-    <label>Show the written word
-      <span class="seg" id="wordSeg"><button type="button" data-v="1">Show</button><button type="button" data-v="0">Hide</button></span>
+    <label>Afficher le mot écrit
+      <span class="seg" id="wordSeg"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></span>
     </label>
-    <p>Five minutes a day is plenty. Let him tap the picture, hear it, and say it back out loud. Start with “Je dis” and “La maîtresse dit”. The games remember what he got right or wrong: they never ask the same thing twice in a row, and mistakes come back a bit later.</p>
+    <p>Cinq minutes par jour suffisent. Il touche l’image, l’écoute, et la répète à voix haute. Commencez par « Je dis » et « La maîtresse dit ». Les jeux retiennent ce qu’il réussit ou rate : jamais deux fois la même question d’affilée, et les erreurs reviennent un peu plus tard.</p>
+    <p><a href="guide.html" target="_blank" rel="noopener">Lire le guide de l’appli</a></p>
+    <p id="iosTip" hidden>Sur iPhone, pour le plein écran : bouton Partager, puis « Sur l’écran d’accueil ». L’appli s’ouvre alors sans barre d’adresse.</p>
   </section>
 
   <main class="screen" id="screen"></main>
@@ -754,6 +763,20 @@ body.flash .app { animation: flashy .6s ease-out; }
   bindSeg("speedSeg", "speed"); bindSeg("optSeg", "opts"); bindSeg("wordSeg", "word");
   const pBtn = document.getElementById("parentBtn"), panel = document.getElementById("panel");
   pBtn.onclick = () => { const open = panel.hidden; panel.hidden = !open; pBtn.setAttribute("aria-pressed", String(open)); pBtn.setAttribute("aria-expanded", String(open)); };
+  // full screen: Fullscreen API where it exists (Android, iPad, computers); iPhone gets the home-screen tip instead
+  const fsBtn = document.getElementById("fsBtn"), root = document.documentElement;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const standalone = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone;
+  if (canFs && !standalone) {
+    fsBtn.hidden = false;
+    const sync = () => { const on = !!fsEl(); fsBtn.setAttribute("aria-pressed", String(on)); document.getElementById("fsTxt").textContent = on ? "Quitter" : "Plein écran"; };
+    fsBtn.onclick = () => {
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: "hide" }); if (r && r.catch) r.catch(() => {}); }
+    };
+    document.addEventListener("fullscreenchange", sync); document.addEventListener("webkitfullscreenchange", sync);
+  } else if (!standalone) document.getElementById("iosTip").hidden = false;
   document.getElementById("starChip").onclick = e => { sfx("ding"); dance(); const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["Star", "Glowing star"], 16); };
 
   document.getElementById("starCount").textContent = prefs.stars;

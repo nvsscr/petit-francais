@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petit Français – Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Single-theme page to match the app (the app itself is light-only, colours set explicitly). */
+:root { --ink: #1F2B4D; --soft: #5A6890; --sky: #DDF3FF; --sun: #FFC93C; --card: #FFFFFF; --green: #5CC26B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 500 17px/1.55 "Baloo 2", system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+header img { width: 64px; height: 64px; background: var(--sun); border-radius: 20px; padding: 8px; }
+h1 { margin: 0; font-size: 2rem; line-height: 1.1; font-weight: 800; }
+.lead { color: var(--soft); margin: 6px 0 22px; }
+section { background: var(--card); border-radius: 22px; padding: 18px 20px; margin: 14px 0; box-shadow: 0 4px 0 rgba(31,43,77,.08); }
+h2 { margin: 0 0 6px; font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+h2 img { width: 32px; height: 32px; }
+p, ul { margin: 6px 0; }
+ul { padding-left: 1.2em; }
+li { margin: 3px 0; }
+b { font-weight: 700; }
+.go { display: inline-block; margin-top: 6px; background: var(--green); color: #fff; text-decoration: none; font-weight: 800; padding: 10px 20px; border-radius: 999px; box-shadow: 0 4px 0 rgba(31,43,77,.15); }
+.ask { background: #FFF1C7; }
+small { color: var(--soft); }
+</style>
+<main>
+  <header>
+    <img src="img/hatching-chick.png" alt="">
+    <div><h1>Petit Français</h1></div>
+  </header>
+  <p class="lead">Une petite appli pour aider un enfant de 3 ans qui apprend le français à comprendre et dire les mots de l’école maternelle.</p>
+  <a class="go" href="petit-francais.html">Ouvrir l’appli</a>
+
+  <section>
+    <h2><img src="img/eyes.png" alt="">L’idée</h2>
+    <p>Il ne sait pas lire, donc il n’y a presque rien à lire : il touche une image, entend la phrase dite par une voix claire, et la répète. Chaque phrase a son illustration, avec toujours le même petit garçon et la même maîtresse, pour qu’il se reconnaisse.</p>
+    <p>Le but n’est pas d’apprendre « le français » en général, mais les phrases dont il a besoin <b>dès demain en classe</b> : demander les toilettes, dire qu’il a mal, comprendre « mets-toi en rang ».</p>
+  </section>
+
+  <section>
+    <h2><img src="img/house.png" alt="">Ce qu’il y a dedans</h2>
+    <ul>
+      <li><b>Je dis</b> (20 phrases) : ce qu’il doit pouvoir dire. Bonjour, J’ai soif, Je peux aller aux toilettes ?, J’ai mal…</li>
+      <li><b>Avec les copains</b> (13) : jouer et dire ce qu’il ressent. Tu veux jouer avec moi ?, À mon tour !, Je suis triste…</li>
+      <li><b>La maîtresse dit</b> (20) : ce qu’il doit comprendre. Assieds-toi, Lave-toi les mains, Lève le doigt…</li>
+      <li><b>En classe</b> (12) : d’autres consignes. On chante !, Mets tes chaussons, Mouche ton nez…</li>
+      <li><b>Mon école</b> (17) : les gens, les lieux, les objets. La maîtresse, l’ATSEM, la cour, le toboggan…</li>
+      <li><b>Les couleurs</b> et <b>Je compte</b> (de 1 à 8).</li>
+      <li><b>Le grand jeu</b> : un quiz qui mélange toutes les phrases.</li>
+      <li><b>Bouge avec Poussin</b> : un jeu de mouvement avec 16 consignes (Saute !, Tourne !, Touche tes pieds !…). Il entend la consigne, la fait, puis appuie sur ✔.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><img src="img/video-game.png" alt="">Comment ça marche</h2>
+    <ul>
+      <li>Sur l’accueil, il choisit une catégorie, puis les yeux 👀 (<b>regarder</b>) ou la manette 🎮 (<b>jouer</b>).</li>
+      <li><b>Regarder</b> : une grande image à la fois. Il touche l’image pour entendre la phrase, et passe à la suivante avec les flèches.</li>
+      <li><b>Jouer</b> : il entend une phrase et doit toucher la bonne image parmi 2 à 4. Le haut-parleur permet de réécouter.</li>
+      <li>Pas de félicitations parlées : une bonne réponse déclenche un son, des confettis et Poussin qui danse. Chaque bonne réponse rapporte une étoile.</li>
+      <li>Les jeux <b>retiennent</b> ce qu’il connaît : ce qu’il réussit revient moins souvent, une erreur revient deux questions plus tard, et jamais deux fois la même question d’affilée.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><img src="img/woman.png" alt="">Pour l’adulte</h2>
+    <ul>
+      <li>Le bouton <b>Parents</b> en haut ouvre les réglages : vitesse de la voix (lente ou normale), nombre d’images par question, et afficher ou non le mot écrit.</li>
+      <li>Le bouton <b>Plein écran</b> cache les barres du navigateur (Android, tablette, ordinateur). Sur iPhone : bouton Partager, puis « Sur l’écran d’accueil ».</li>
+      <li>Cinq minutes par jour suffisent, idéalement avec un adulte qui répète avec lui.</li>
+      <li>Ça marche sur téléphone, tablette ou ordinateur, sans compte et sans publicité. Rien n’est envoyé nulle part : les progrès restent sur l’appareil.</li>
+    </ul>
+  </section>
+
+  <section class="ask">
+    <h2><img src="img/woman-teacher.png" alt="">Votre avis nous aiderait beaucoup</h2>
+    <ul>
+      <li>Les phrases sont-elles celles que vous utilisez vraiment en classe ? Lesquelles manquent (rituels du matin, comptines, mots de la classe) ?</li>
+      <li>Y a-t-il des formulations que vous diriez autrement ?</li>
+      <li>Les images et la voix vous semblent-elles adaptées à son âge ?</li>
+      <li>Y a-t-il des mots sur lesquels vous voyez qu’il bloque en classe, et qu’on pourrait travailler à la maison ?</li>
+    </ul>
+  </section>
+
+  <p><small>Illustrations générées par ordinateur, voix de synthèse. Petites images : Microsoft Fluent Emoji (licence MIT).</small></p>
+</main>
+</html>

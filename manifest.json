@@ -1,0 +1,10 @@
+{
+  "name": "Petit Français",
+  "short_name": "Petit Français",
+  "start_url": "petit-francais.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#7CC8FF",
+  "theme_color": "#7CC8FF",
+  "icons": [{ "src": "img/hatching-chick.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }]
+}
