@@ -241,6 +241,36 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* ---------- First question: phone or computer ---------- */
+.device { flex: 1; display: grid; align-content: center; justify-items: center; gap: 22px; }
+.device h2 { margin: 0; font-size: 1.9rem; font-weight: 800; text-align: center; }
+.device div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; max-width: 620px; }
+.device button { min-width: 0; padding: 16px 12px 18px; border-radius: 30px; background: var(--card); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 800; line-height: 1.15; transition: transform .15s; }
+.device img { width: 100%; max-width: 220px; aspect-ratio: 1; object-fit: contain; }
+.device button:active { transform: scale(.96) translateY(3px); }
+
+/* ---------- Computer: wide screen, mouse and keyboard ---------- */
+.key { display: none; }
+@media (min-width: 820px) {
+  .pc .app { max-width: 1240px; }
+  .pc .grid { grid-template-columns: repeat(10, 1fr); max-width: clamp(640px, (100vh - 330px) * 2.1, 1180px); gap: 20px; margin: auto; }
+  .pc .grid .tile { grid-column: span 2; }
+  .pc .grid .tile:nth-child(6) { grid-column: 2 / span 2; }   /* centres the row of four */
+  .pc .tile .fr { font-size: 1.3rem; }
+  .pc .tile, .pc .opt, .pc .mode { transition: transform .15s; }
+  .pc .tile:hover, .pc .opt:hover, .pc .mode:hover, .pc .device button:hover { transform: translateY(-6px); }
+  .pc .learn { max-width: 900px; width: 100%; margin: auto; }
+  .pc .big { min-height: 0; }
+  .pc .big .pic img.main.photo, .pc .move-card .ear { width: clamp(200px, 100vh - 470px, 460px); }
+  .pc .move-card { min-height: 0; flex: none; }
+  .pc .move-card .ear, .pc .move-card .pic img.main.photo { width: clamp(180px, 100vh - 550px, 440px); }
+  .pc .modes { max-width: 1000px; width: 100%; margin: auto; flex: none; }
+  .pc .opts { grid-template-columns: repeat(var(--n, 2), minmax(0, 340px)); justify-content: center; }
+  .pc .opt { position: relative; }
+  .pc .opt img.main.photo { width: min(100%, clamp(160px, 100vh - 430px, 300px)); }
+  .pc .key { position: absolute; left: 14px; top: 12px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #EDF6FE; font-size: 1.1rem; font-weight: 800; color: var(--ink-soft); }
+}
+
 @media (max-width: 560px) {
   .learn { grid-template-columns: 1fr 1fr; }
   .learn .big { grid-column: 1 / -1; grid-row: 1; min-height: 320px; }
@@ -293,6 +323,9 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 
   <section class="panel" id="panel" hidden>
     <h3 data-t="Réglages"></h3>
+    <label><span data-t="Appareil"></span>
+      <span class="seg" id="devSeg"><button type="button" data-v="tel" data-t="Téléphone"></button><button type="button" data-v="pc" data-t="Ordinateur"></button></span>
+    </label>
     <label><span data-t="Durée"></span>
       <span class="seg" id="sessSeg"><button type="button" data-v="5" dir="ltr">5 min</button><button type="button" data-v="10" dir="ltr">10 min</button><button type="button" data-v="0" data-t="Sans limite"></button></span>
     </label>
@@ -402,7 +435,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     get(k, d) { try { const v = localStorage.getItem("pf_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("pf_" + k, JSON.stringify(v)); } catch (e) {} }
   };
-  const prefs = { speed: store.get("speed", 1), opts: store.get("opts", 2), word: store.get("word", 1), stars: store.get("stars", 0), sess: store.get("sess", 5) };
+  const prefs = { speed: store.get("speed", 1), opts: store.get("opts", 2), word: store.get("word", 1), stars: store.get("stars", 0), sess: store.get("sess", 5), dev: store.get("dev", "") };
 
   // ---------- Voice: recorded clips, robot voice only as a fallback ----------
   const clips = {};          // text -> data URI, every voice in one file
@@ -439,43 +472,41 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     return chain;
   }
 
-  // ---------- Sound effects (Web Audio, no files): lots of happy noise ----------
-  let actx = null;
+  // ---------- Sound effects (Web Audio, no files) ----------
+  // Kept easy on small ears: round sine notes like a toy marimba, nothing above about 1 kHz, no hiss,
+  // a low-pass filter and a limiter on everything, and always quieter than the voice.
+  let actx = null, out = null;
+  function buildOut(ctx) {
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter(), lim = ctx.createDynamicsCompressor();
+    g.gain.value = .5; lp.type = "lowpass"; lp.frequency.value = 1800; lp.Q.value = .5;
+    lim.threshold.value = -20; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .15;
+    g.connect(lp); lp.connect(lim); lim.connect(ctx.destination); return g;
+  }
+  function playSfx(ctx, dest, kind) {
+    const t = ctx.currentTime + .01;
+    const note = (f, at, dur, vol, to) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(dest);
+      o.type = "sine"; o.frequency.setValueAtTime(f, t + at); if (to) o.frequency.exponentialRampToValueAtTime(to, t + at + dur);
+      g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + .02); g.gain.exponentialRampToValueAtTime(.0001, t + at + dur);
+      o.start(t + at); o.stop(t + at + dur + .03);
+    };
+    const S = {
+      tap:    () => note(330, 0, .09, .1),
+      pop:    () => note(420, 0, .13, .2, 210),
+      boing:  () => note(200, 0, .3, .22, 400),
+      whoosh: () => note(260, 0, .22, .14, 390),
+      ding:   () => { note(523, 0, .35, .22); note(784, .1, .5, .18); },                                  // right answer
+      hmm:    () => { note(330, 0, .2, .14); note(262, .16, .32, .14); },                                 // a mistake is not a punishment
+      tada:   () => [[392, 0], [523, .15], [659, .3], [784, .48]].forEach(([f, at]) => note(f, at, .6, .2)),  // end of a game
+      drum:   () => { note(196, 0, .16, .22); note(196, .18, .16, .22); note(262, .36, .35, .22); }          // a game starts
+    };
+    (S[kind] || S.tap)();
+  }
   function sfx(kind) {
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); out = buildOut(actx); }
       if (actx.state === "suspended") actx.resume();
-      const t = actx.currentTime;
-      const tone = (type, f0, f1, at, dur, vol) => {
-        const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
-        o.type = type; o.frequency.setValueAtTime(f0, t + at); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
-        g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t + at + dur);
-        o.start(t + at); o.stop(t + at + dur + .03);
-      };
-      const noise = (at, dur, vol, freq) => {
-        const len = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        const n = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-        n.buffer = buf; f.type = "bandpass"; f.frequency.value = freq || 3000; g.gain.value = vol;
-        n.connect(f); f.connect(g); g.connect(actx.destination); n.start(t + at);
-      };
-      const S = {
-        tap:    () => tone("sine", 600, 900, 0, .08, .15),
-        pop:    () => { tone("sine", 900, 180, 0, .14, .35); noise(0, .05, .3, 2000); },
-        boing:  () => tone("triangle", 180, 720, 0, .35, .3),
-        squeak: () => { tone("square", 1200, 1800, 0, .08, .08); tone("square", 1500, 2200, .1, .08, .08); tone("square", 1300, 2000, .2, .1, .08); },
-        whoosh: () => { noise(0, .35, .5, 1200); tone("sine", 300, 1200, 0, .3, .12); },
-        slide:  () => tone("sine", 400, 1600, 0, .45, .2),
-        ding:   () => { tone("sine", 1046, 0, 0, .3, .25); tone("sine", 1568, 0, .08, .4, .22); },
-        yay:    () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone("triangle", f, 0, i * .07, .3, .2)); noise(.3, .4, .35, 6000); tone("sine", 2093, 0, .35, .3, .12); },
-        hmm:    () => { tone("sine", 392, 0, 0, .18, .16); tone("sine", 330, 0, .16, .28, .16); },   // soft: a mistake is not a punishment
-        tada:   () => {
-          [[523, 0], [523, .12], [523, .24], [659, .36], [784, .6], [1046, .9]].forEach(([f, at]) => { tone("triangle", f, 0, at, .35, .25); tone("square", f / 2, 0, at, .3, .05); });
-          [0, .36, .9].forEach(at => noise(at, .3, .5, 5000)); noise(1.2, .9, .4, 7000);
-        },
-        drum:   () => { for (let i = 0; i < 10; i++) noise(i * .06, .05, .5, 400); tone("sine", 120, 50, .6, .3, .5); }
-      };
-      (S[kind] || S.tap)();
+      playSfx(actx, out, kind);
     } catch (e) {}
   }
   // a little "tap" noise on every button
@@ -542,7 +573,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   // ---------- Poussin the chick & the sun ----------
   const chick = document.getElementById("chick");
   chick.onclick = () => {
-    sfx(pick(["squeak", "boing", "slide"])); dance();
+    sfx("boing"); dance();
     const r = chick.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["star", "daisy", "tulip"], 10);
   };
   // Poussin hops by himself now and then
@@ -642,7 +673,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     state = Object.assign({ view }, extra || {});
     render(); window.scrollTo(0, 0);
   }
-  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove, bye: renderBye })[state.view](); }
+  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove, bye: renderBye, device: renderDevice })[state.view](); }
   const stars = n => Array.from({ length: n.total }, (_, i) => '<img src="' + src("star") + '" alt="" class="' + (i < n.score ? "on" : "") + '">').join("");
 
   // ----- Bouge avec Poussin: Poussin gives a movement, he does it, then taps ✓ -----
@@ -699,6 +730,19 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
         else nextMove();
       }, 1300);
     };
+  }
+
+  // ----- Very first screen: phone or computer? Remembered, and can be changed in the settings. -----
+  function setDevice(d) {
+    prefs.dev = d; store.set("dev", d);
+    document.body.classList.toggle("pc", d === "pc"); setSeg("devSeg", d);
+  }
+  function renderDevice() {
+    const touch = matchMedia("(pointer: coarse)").matches;      // the likely answer comes first
+    const all = [["tel", "phone", "Téléphone"], ["pc", "computer", "Ordinateur"]];
+    $screen.innerHTML = '<div class="device"><h2>Tu joues sur quoi ?' + sub("Tu joues sur quoi ?") + "</h2><div>" + (touch ? all : all.reverse()).map(d =>
+      '<button type="button" data-d="' + d[0] + '">' + img(d[1]) + "<span>" + d[2] + sub(d[2]) + "</span></button>").join("") + "</div></div>";
+    $screen.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { setDevice(b.dataset.d); sfx("ding"); dance(); go("home"); });
   }
 
   function renderHome() {
@@ -785,8 +829,8 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
       '<div class="ask"><button type="button" class="speaker" id="speaker" aria-label="Écouter">' + img("speaker") + "</button>" +
       '<div class="q">' + (prefs.word ? esc(askText(cat, item[0])) : "") + sub(item[0]) + "</div>" +
       '<div class="progress" aria-label="Étoiles">' + stars(state) + "</div></div>" +
-      '<div class="opts' + (state.options.length === 3 ? " three" : "") + '">' +
-      state.options.map(i => '<button type="button" class="opt" data-i="' + i + '" aria-label="' + esc(cat.items[i][0]) + '">' + picHTML(cat, cat.items[i]) + "</button>").join("") +
+      '<div class="opts' + (state.options.length === 3 ? " three" : "") + '" style="--n:' + state.options.length + '">' +
+      state.options.map((i, k) => '<button type="button" class="opt" data-i="' + i + '" aria-label="' + esc(cat.items[i][0]) + '">' + picHTML(cat, cat.items[i]) + '<span class="key" aria-hidden="true">' + (k + 1) + "</span></button>").join("") +
       "</div>";
     document.getElementById("back").onclick = () => go(state.cat === CATS.findIndex(c => c.id === ALL_ID) ? "home" : "cat", { cat: state.cat });
     document.getElementById("speaker").onclick = () => askNow();
@@ -875,6 +919,19 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     });
   }
   bindSeg("speedSeg", "speed"); bindSeg("optSeg", "opts"); bindSeg("wordSeg", "word"); bindSeg("sessSeg", "sess");
+  document.querySelectorAll("#devSeg button").forEach(b => b.onclick = () => { setDevice(b.dataset.v); if (state.view === "device") go("home"); });
+  if (prefs.dev) setDevice(prefs.dev);
+  // keyboard, for the computer: arrows, 1-4 to answer, space to listen again, Escape to go back
+  document.addEventListener("keydown", e => {
+    if (prefs.dev !== "pc" || langs.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const press = s => { const b = $screen.querySelector(s); if (b && !b.disabled) { e.preventDefault(); touched = Date.now(); b.click(); } };
+    const digit = (/^(?:Digit|Numpad)([1-4])$/.exec(e.code) || [])[1];
+    if (e.key === "ArrowLeft") press("#prev");
+    else if (e.key === "ArrowRight") press("#next");
+    else if (e.key === "Escape") press("#back");
+    else if (digit) press(".opt:nth-child(" + digit + ")");
+    else if (e.key === " " && document.activeElement === document.body) press("#card, #speaker, #mission");
+  });
   const pBtn = document.getElementById("parentBtn");
   pBtn.onclick = () => { const open = panel.hidden; panel.hidden = !open; pBtn.setAttribute("aria-pressed", String(open)); pBtn.setAttribute("aria-expanded", String(open)); };
   langs.firstChild.innerHTML = LANGS.concat([["", "Français"]]).map(l => '<button type="button" data-l="' + l[0] + '" lang="' + (l[0] || "fr") + '">' + l[1] + "</button>").join("");
@@ -894,7 +951,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     };
     document.addEventListener("fullscreenchange", sync); document.addEventListener("webkitfullscreenchange", sync);
   } else if (!standalone) document.getElementById("iosTip").hidden = false;
-  go("home");
+  go(prefs.dev ? "home" : "device");
   // first visit: the phone's own language if it is one of ours
   setLang(store.get("lang", (navigator.language || "").slice(0, 2)));
   // the egg wobbles until the voices are loaded, then Poussin hatches

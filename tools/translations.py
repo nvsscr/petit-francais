@@ -6,7 +6,7 @@ import json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 key = lambda t: re.sub(r"\s*!$", "", t)      # "Assieds-toi !" and "Assieds-toi" share one translation
 
-# lines: je dis / copains / la maîtresse dit / en classe / mon école / couleurs / nombres / bouge / missions / conseils / catégories / réglages
+# lines: je dis / copains / la maîtresse dit / en classe / mon école / couleurs / nombres / bouge / missions / conseils / catégories / réglages / appareil
 FR = """
 Bonjour|Au revoir|Merci|S'il te plaît|Oui|Non|Je peux aller aux toilettes ?|J'ai faim|J'ai soif|J'ai mal|Il m'a fait mal|Aide-moi, s'il te plaît|Je ne comprends pas|J'ai fini|Je suis fatigué|J'ai froid|Je veux ma maman|C'est à moi|Je peux jouer ?|Pardon
 Tu veux jouer avec moi ?|Comment tu t'appelles ?|À mon tour|Attends-moi|Moi aussi|Encore|C'est quoi ?|Je ne veux pas|Je suis content|Je suis triste|J'ai chaud|Je suis tombé|Où est papa ?
@@ -20,6 +20,7 @@ Va dire bonjour à quelqu'un|Demande de l'eau|Dis merci à quelqu'un|Joue avec q
 Allez-y ensemble.|Attendez qu'il dise « J'ai soif ».|Donnez-lui un petit objet.|Faites rouler un ballon, chacun son tour.|Puis faites une tête triste.|Nommez l'eau, le savon, la serviette.|Rangez avec lui.|Laissez-le le mettre tout seul.|Dans la langue que vous voulez.|Demandez-lui : « C'est quoi ? »|Dites bonjour au doudou.|De quelle couleur sont-elles ?|Parlez des images, sans lire.|Cherchez ensemble.|Comptez avec lui, à voix haute.|Mettez votre musique préférée.|Comptez : un, deux, trois !
 Je dis|Copains|Maîtresse|En classe|L'école|Grand jeu|Couleurs|Je compte|Bouge
 Réglages|Traduction|Vitesse de la voix|Lente|Normale|Images par question|Mot écrit|Durée|Sans limite|Avec un adulte :|Adulte : appuyez 2 secondes pour continuer|Le guide|Plein écran|Cinq minutes par jour, avec un adulte.|À bientôt
+Tu joues sur quoi ?|Téléphone|Ordinateur|Appareil
 """
 
 T = {}
@@ -36,6 +37,7 @@ T["ar"] = """
 اذهبا معًا.|انتظروا حتى يقول « J'ai soif ».|أعطوه شيئًا صغيرًا.|دحرجوا كرة، كلٌّ بدوره.|ثم اصنعوا وجهًا حزينًا.|سمّوا الماء والصابون والمنشفة.|رتّبوا معه.|دعوه يلبسه بمفرده.|باللغة التي تريدونها.|اسألوه: « C'est quoi ? »|قولوا مرحبا للدمية.|ما لونه؟|تحدّثوا عن الصور دون قراءة.|ابحثوا معًا.|عُدّوا معه بصوت عالٍ.|شغّلوا موسيقاكم المفضّلة.|عُدّوا: un, deux, trois !
 أنا أقول|الأصدقاء|المعلّمة|في الصف|المدرسة|اللعبة الكبرى|الألوان|أنا أعدّ|تحرّك
 الإعدادات|الترجمة|سرعة الصوت|بطيئة|عادية|عدد الصور في كل سؤال|الكلمة المكتوبة|المدة|بلا حدّ|مع شخص بالغ:|للبالغين: اضغط ثانيتين للمتابعة|الدليل|ملء الشاشة|خمس دقائق في اليوم، مع شخص بالغ.|إلى اللقاء قريبًا
+على ماذا تلعب؟|هاتف|حاسوب|الجهاز
 """
 T["tr"] = """
 Merhaba|Hoşça kal|Teşekkürler|Lütfen|Evet|Hayır|Tuvalete gidebilir miyim?|Acıktım|Susadım|Canım acıyor|Canımı acıttı|Bana yardım et, lütfen|Anlamıyorum|Bitirdim|Yorgunum|Üşüyorum|Annemi istiyorum|Bu benim|Oynayabilir miyim?|Özür dilerim
@@ -50,6 +52,7 @@ Git birine merhaba de|Su iste|Birine teşekkür et|Biriyle oyna|En güzel gülü
 Birlikte gidin.|« J'ai soif » demesini bekleyin.|Ona küçük bir eşya verin.|Sırayla bir top yuvarlayın.|Sonra üzgün bir yüz yapın.|Suyu, sabunu, havluyu adlandırın.|Onunla birlikte toplayın.|Bırakın kendisi giysin.|İstediğiniz dilde.|Ona sorun: « C'est quoi ? »|Oyuncağa merhaba deyin.|Ne renkler?|Okumadan resimler hakkında konuşun.|Birlikte arayın.|Onunla yüksek sesle sayın.|En sevdiğiniz müziği açın.|Sayın: un, deux, trois !
 Ben söylüyorum|Arkadaşlar|Öğretmen|Sınıfta|Okul|Büyük oyun|Renkler|Sayıyorum|Hareket et
 Ayarlar|Çeviri|Ses hızı|Yavaş|Normal|Soru başına resim|Yazılı kelime|Süre|Sınırsız|Bir yetişkinle:|Yetişkin: devam etmek için 2 saniye basın|Rehber|Tam ekran|Günde beş dakika, bir yetişkinle.|Görüşürüz
+Neyle oynuyorsun?|Telefon|Bilgisayar|Cihaz
 """
 T["pt"] = """
 Olá|Adeus|Obrigado|Por favor|Sim|Não|Posso ir à casa de banho?|Tenho fome|Tenho sede|Dói-me|Ele magoou-me|Ajuda-me, por favor|Não percebo|Já acabei|Estou cansado|Tenho frio|Quero a minha mãe|É meu|Posso brincar?|Desculpa
@@ -64,6 +67,7 @@ Vai dizer olá a alguém|Pede água|Diz obrigado a alguém|Brinca com alguém|Fa
 Vão juntos.|Espere que ele diga « J'ai soif ».|Dê-lhe um objeto pequeno.|Façam rolar uma bola, à vez.|Depois façam uma cara triste.|Diga o nome da água, do sabão, da toalha.|Arrume com ele.|Deixe-o vestir sozinho.|Na língua que quiserem.|Pergunte-lhe: « C'est quoi ? »|Digam olá ao peluche.|De que cor são?|Falem das imagens, sem ler.|Procurem juntos.|Conte com ele, em voz alta.|Ponham a vossa música preferida.|Contem: un, deux, trois !
 Eu digo|Amigos|Professora|Na sala|A escola|Grande jogo|Cores|Eu conto|Mexe-te
 Definições|Tradução|Velocidade da voz|Lenta|Normal|Imagens por pergunta|Palavra escrita|Duração|Sem limite|Com um adulto:|Adulto: prima 2 segundos para continuar|O guia|Ecrã inteiro|Cinco minutos por dia, com um adulto.|Até breve
+Em que vais jogar?|Telemóvel|Computador|Aparelho
 """
 T["es"] = """
 Hola|Adiós|Gracias|Por favor|Sí|No|¿Puedo ir al baño?|Tengo hambre|Tengo sed|Me duele|Me ha hecho daño|Ayúdame, por favor|No entiendo|He terminado|Estoy cansado|Tengo frío|Quiero a mi mamá|Es mío|¿Puedo jugar?|Perdón
@@ -78,6 +82,7 @@ Ve a saludar a alguien|Pide agua|Da las gracias a alguien|Juega con alguien|Pon 
 Vayan juntos.|Espere a que diga « J'ai soif ».|Dele un objeto pequeño.|Hagan rodar un balón, por turnos.|Luego pongan cara triste.|Nombre el agua, el jabón, la toalla.|Recoja con él.|Deje que se lo ponga solo.|En el idioma que quieran.|Pregúntele: « C'est quoi ? »|Saluden al peluche.|¿De qué color son?|Hablen de las imágenes, sin leer.|Busquen juntos.|Cuente con él, en voz alta.|Pongan su música preferida.|Cuenten: un, deux, trois !
 Yo digo|Amigos|Maestra|En clase|La escuela|Gran juego|Colores|Yo cuento|Muévete
 Ajustes|Traducción|Velocidad de la voz|Lenta|Normal|Imágenes por pregunta|Palabra escrita|Duración|Sin límite|Con un adulto:|Adulto: pulse 2 segundos para continuar|La guía|Pantalla completa|Cinco minutos al día, con un adulto.|Hasta pronto
+¿En qué juegas?|Teléfono|Ordenador|Dispositivo
 """
 T["en"] = """
 Hello|Goodbye|Thank you|Please|Yes|No|Can I go to the toilet?|I'm hungry|I'm thirsty|It hurts|He hurt me|Help me, please|I don't understand|I've finished|I'm tired|I'm cold|I want my mummy|It's mine|Can I play?|Sorry
@@ -92,6 +97,7 @@ Go and say hello to someone|Ask for some water|Say thank you to someone|Play wit
 Go together.|Wait for him to say « J'ai soif ».|Give him a small object.|Roll a ball, taking turns.|Then pull a sad face.|Name the water, the soap, the towel.|Tidy up with him.|Let him put it on by himself.|In any language you like.|Ask him: « C'est quoi ? »|Say hello to the toy.|What colour are they?|Talk about the pictures, no reading.|Look together.|Count with him, out loud.|Put on your favourite music.|Count: un, deux, trois !
 I say|Friends|Teacher|In class|School|Big game|Colours|I count|Move
 Settings|Translation|Voice speed|Slow|Normal|Pictures per question|Written word|Session|No limit|With an adult:|Adult: hold for 2 seconds to continue|The guide|Full screen|Five minutes a day, with an adult.|See you soon
+What are you playing on?|Phone|Computer|Device
 """
 T["uk"] = """
 Привіт|До побачення|Дякую|Будь ласка|Так|Ні|Можна мені в туалет?|Я хочу їсти|Я хочу пити|Мені боляче|Він зробив мені боляче|Допоможи мені, будь ласка|Я не розумію|Я закінчив|Я втомився|Мені холодно|Я хочу до мами|Це моє|Можна мені погратися?|Вибач
@@ -106,6 +112,7 @@ T["uk"] = """
 Підіть разом.|Зачекайте, поки він скаже « J'ai soif ».|Дайте йому маленький предмет.|Котіть м'яч по черзі.|Потім зробіть сумне обличчя.|Називайте воду, мило, рушник.|Приберіть разом із ним.|Нехай одягне сам.|Будь-якою мовою.|Запитайте його: « C'est quoi ? »|Привітайтеся з іграшкою.|Якого воно кольору?|Говоріть про малюнки, не читаючи.|Шукайте разом.|Рахуйте з ним уголос.|Увімкніть улюблену музику.|Рахуйте: un, deux, trois !
 Я кажу|Друзі|Вихователька|У класі|Школа|Велика гра|Кольори|Я рахую|Рухайся
 Налаштування|Переклад|Швидкість голосу|Повільна|Звичайна|Картинок у запитанні|Написане слово|Тривалість|Без обмежень|Разом із дорослим:|Дорослий: тримайте 2 секунди, щоб продовжити|Посібник|На весь екран|П'ять хвилин на день, разом із дорослим.|До зустрічі
+На чому ти граєш?|Телефон|Комп'ютер|Пристрій
 """
 T["ru"] = """
 Привет|До свидания|Спасибо|Пожалуйста|Да|Нет|Можно мне в туалет?|Я хочу есть|Я хочу пить|Мне больно|Он сделал мне больно|Помоги мне, пожалуйста|Я не понимаю|Я закончил|Я устал|Мне холодно|Я хочу к маме|Это моё|Можно мне поиграть?|Извини
@@ -120,6 +127,7 @@ T["ru"] = """
 Пойдите вместе.|Подождите, пока он скажет « J'ai soif ».|Дайте ему маленький предмет.|Катайте мяч по очереди.|Потом сделайте грустное лицо.|Называйте воду, мыло, полотенце.|Уберите вместе с ним.|Пусть наденет сам.|На любом языке.|Спросите его: « C'est quoi ? »|Поздоровайтесь с игрушкой.|Какого она цвета?|Говорите о картинках, не читая.|Ищите вместе.|Считайте с ним вслух.|Включите любимую музыку.|Считайте: un, deux, trois !
 Я говорю|Друзья|Воспитатель|В классе|Школа|Большая игра|Цвета|Я считаю|Двигайся
 Настройки|Перевод|Скорость голоса|Медленная|Обычная|Картинок в вопросе|Написанное слово|Длительность|Без ограничений|Вместе со взрослым:|Взрослый: удерживайте 2 секунды, чтобы продолжить|Руководство|На весь экран|Пять минут в день, вместе со взрослым.|До скорого
+На чём ты играешь?|Телефон|Компьютер|Устройство
 """
 T["ro"] = """
 Bună|La revedere|Mulțumesc|Te rog|Da|Nu|Pot să merg la toaletă?|Mi-e foame|Mi-e sete|Mă doare|M-a lovit|Ajută-mă, te rog|Nu înțeleg|Am terminat|Sunt obosit|Mi-e frig|O vreau pe mama|E al meu|Pot să mă joc?|Scuze
@@ -134,6 +142,7 @@ Du-te și salută pe cineva|Cere apă|Spune-i cuiva mulțumesc|Joacă-te cu cine
 Mergeți împreună.|Așteptați să spună « J'ai soif ».|Dați-i un obiect mic.|Rostogoliți o minge, pe rând.|Apoi faceți o față tristă.|Numiți apa, săpunul, prosopul.|Strângeți împreună cu el.|Lăsați-l să o pună singur.|În ce limbă doriți.|Întrebați-l: « C'est quoi ? »|Salutați jucăria.|Ce culoare au?|Vorbiți despre imagini, fără să citiți.|Căutați împreună.|Numărați cu el, cu voce tare.|Puneți muzica preferată.|Numărați: un, deux, trois !
 Eu spun|Prieteni|Învățătoarea|În clasă|Școala|Jocul mare|Culori|Eu număr|Mișcă-te
 Setări|Traducere|Viteza vocii|Lentă|Normală|Imagini per întrebare|Cuvântul scris|Durata|Fără limită|Cu un adult:|Adult: apăsați 2 secunde pentru a continua|Ghidul|Ecran complet|Cinci minute pe zi, cu un adult.|Pe curând
+Pe ce te joci?|Telefon|Calculator|Dispozitiv
 """
 T["fa"] = """
 سلام|خداحافظ|تشکر|لطفاً|بلی|نه|می‌توانم تشناب بروم؟|گرسنه هستم|تشنه هستم|درد دارم|او مرا افگار کرد|لطفاً کمکم کن|نمی‌فهمم|تمام کردم|خسته هستم|خنک می‌خورم|مادرم را می‌خواهم|این از من است|می‌توانم بازی کنم؟|ببخشید
@@ -148,6 +157,7 @@ T["fa"] = """
 با هم بروید.|صبر کنید تا بگوید « J'ai soif ».|یک چیز کوچک به او بدهید.|به نوبت توپ را بغلتانید.|بعد چهرهٔ غمگین بگیرید.|آب، صابون و دستمال را نام بگیرید.|همراهش جمع کنید.|بگذارید خودش بپوشد.|به هر زبانی که می‌خواهید.|از او بپرسید: « C'est quoi ? »|به گدی سلام بگویید.|چه رنگ دارند؟|دربارهٔ تصویرها گپ بزنید، بدون خواندن.|با هم پیدا کنید.|با او به آواز بلند حساب کنید.|موسیقی دلخواهتان را بگذارید.|حساب کنید: un, deux, trois !
 من می‌گویم|دوستان|معلم|در صنف|مکتب|بازی بزرگ|رنگ‌ها|من حساب می‌کنم|حرکت کن
 تنظیمات|ترجمه|سرعت صدا|آهسته|عادی|تعداد تصویر در هر سوال|کلمهٔ نوشته‌شده|مدت|بدون محدودیت|با یک بزرگسال:|بزرگسال: برای ادامه ۲ ثانیه فشار دهید|رهنما|تمام صفحه|پنج دقیقه در روز، با یک بزرگسال.|به زودی می‌بینیم
+با چه بازی می‌کنی؟|تلفون|کمپیوتر|دستگاه
 """
 T["zh"] = """
 你好|再见|谢谢|请|是|不|我可以去厕所吗？|我饿了|我渴了|我疼|他弄疼我了|请帮帮我|我不明白|我做完了|我累了|我冷|我要妈妈|这是我的|我可以玩吗？|对不起
@@ -162,6 +172,7 @@ T["zh"] = """
 一起去吧。|等他说 « J'ai soif »。|给他一个小东西。|轮流滚球。|然后做一个难过的表情。|说出水、肥皂、毛巾的名称。|和他一起收拾。|让他自己穿。|用什么语言都可以。|问他：« C'est quoi ? »|跟玩具打个招呼。|鞋子是什么颜色的？|聊聊图画，不用读字。|一起找。|和他一起大声数。|放你们最喜欢的音乐。|一起数：un, deux, trois !
 我会说|小朋友|老师|在课堂|学校|大游戏|颜色|我会数|动起来
 设置|翻译|语音速度|慢|正常|每题图片数|显示文字|时长|不限时|和大人一起：|大人：长按 2 秒继续|使用指南|全屏|每天五分钟，和大人一起。|再见
+你用什么玩？|手机|电脑|设备
 """
 
 def main():
