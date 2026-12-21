@@ -17,7 +17,7 @@ A picture-and-voice app that helps a 3-year-old learn the French he needs at *é
 - **Fais-le:** in “La maîtresse dit” and “En classe” he hears an instruction, acts it out, and only then sees the picture.
 - **Missions:** every game ends with something to do for real with an adult, away from the screen.
 - **Family language:** the globe button adds a small translation for the parent under the French: Arabic, Turkish, Portuguese, Spanish, English, Ukrainian, Russian, Romanian, Dari or Chinese. The child always hears French. The translations are machine-written and still need a native speaker's check.
-- **Phone or computer:** asked on the first visit, remembered, and changeable in the settings. The computer version has a wide layout and keyboard keys: arrows, 1-4 to answer, space to listen again, Escape to go back.
+- **Phone or computer:** asked on the first visit, remembered, and changeable in the settings. The computer version has a wide layout and keyboard keys: left/right to turn pages and to answer (with 3 or 4 pictures they move a frame and Enter picks), space to listen again, Escape to go back.
 - **Short sessions:** 5 minutes by default (10 or no limit in the Parents panel). Poussin says goodbye at the end of the current game; an adult can hold a button for 2 seconds to go on, and a 30-minute break starts a new session.
 - **Smart games:** each phrase remembers how well he knows it. Known phrases come back less often, mistakes come back 2 questions later, and the same phrase is never asked twice in a row (even across games).
 - The **Plein écran** button hides the browser bars (on iPhone: Share → Add to Home Screen).
