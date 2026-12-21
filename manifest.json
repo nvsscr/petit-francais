@@ -4,7 +4,19 @@
   "start_url": "petit-francais.html",
   "display": "fullscreen",
   "orientation": "any",
-  "background_color": "#7CC8FF",
-  "theme_color": "#7CC8FF",
-  "icons": [{ "src": "img/hatching-chick.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }]
+  "background_color": "#BEE5FF",
+  "theme_color": "#BEE5FF",
+  "icons": [
+    {
+      "src": "art/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "art/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

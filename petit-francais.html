@@ -7,17 +7,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Petit Français">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="img/hatching-chick.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<link rel="icon" href="art/icon-180.png">
+<link rel="preload" href="fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: "Grandstander"; src: url(fonts/grandstander.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 /* Layout: one-screen toddler app over a living meadow (sky, drifting clouds, hills, a tappable sun,
    Poussin the chick and floating picture bubbles). Deliberately single-theme, colors set explicitly. */
 :root {
   --ol-c: #1F2B4D;
-  --sky-top: #7CC8FF;
-  --sky-bottom: #DDF3FF;
+  --sky-top: #BEE5FF;
+  --sky-bottom: #F4FBFF;
   --hill-back: #9BE07A;
   --hill-front: #5CC26B;
   --ink: #1F2B4D;
@@ -28,10 +28,10 @@
   --leaf: #34C27A;
   --sea: #3A86FF;
   --shadow: 0 6px 0 rgba(31,43,77,.14);
-  --display: "Baloo 2", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
+  --display: "Grandstander", "Comic Sans MS", "Trebuchet MS", system-ui, sans-serif;
   color-scheme: light;
 }
-html, body { height: 100%; }
+html, body { height: 100%; margin: 0; }
 [hidden] { display: none !important; }
 body {
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%) fixed, var(--sky-bottom);
@@ -42,13 +42,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 4px solid var(--sea); outline-offset: 3px; }
 img { -webkit-user-drag: none; }
-/* dark outline so white text never disappears on the sky */
-.ol {
-  color: #fff !important;
-  text-shadow: 2px 0 0 var(--ol-c), -2px 0 0 var(--ol-c), 0 2px 0 var(--ol-c), 0 -2px 0 var(--ol-c),
-               1.5px 1.5px 0 var(--ol-c), -1.5px -1.5px 0 var(--ol-c), 1.5px -1.5px 0 var(--ol-c), -1.5px 1.5px 0 var(--ol-c),
-               0 4px 0 var(--ol-c) !important;
-}
+.ol { color: var(--ink); }
 
 /* ---------- Loader: an egg wobbles, then Poussin hatches ---------- */
 .loader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; align-content: center; gap: 22px;
@@ -73,39 +67,27 @@ img { -webkit-user-drag: none; }
 .blob { display: inline-block; width: clamp(110px, 30vw, 170px); aspect-ratio: 1; border-radius: 48% 52% 44% 56% / 55% 45% 55% 45%; background: var(--c); border: 5px solid rgba(31,43,77,.12);
   box-shadow: inset -10px -14px 0 rgba(0,0,0,.12), inset 10px 10px 0 rgba(255,255,255,.35); }
 .big .blob { width: clamp(180px, 55vw, 260px); }
-.tile .blob, .row h2 .blob { width: 92px; }
-.row h2 .blob { width: 44px; border-width: 3px; }
 
 /* ---------- Living background ---------- */
 .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.cloud { position: absolute; left: -200px; opacity: .95; animation: drift linear infinite; }
+.cloud { position: absolute; left: -200px; opacity: .5; animation: drift linear infinite; }
 .cloud.c1 { top: 8%; width: 150px; animation-duration: 70s; }
-.cloud.c2 { top: 26%; width: 110px; animation-duration: 95s; animation-delay: -40s; opacity: .8; }
-.cloud.c3 { top: 46%; width: 90px; animation-duration: 120s; animation-delay: -80s; opacity: .7; }
+.cloud.c2 { top: 26%; width: 110px; animation-duration: 95s; animation-delay: -40s; }
 @keyframes drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 400px)); } }
 .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 150px; }
 .hills .back { fill: var(--hill-back); }
 .hills .front { fill: var(--hill-front); }
 .flower { position: absolute; bottom: 18px; width: 46px; animation: sway 3s ease-in-out infinite alternate; transform-origin: bottom center; }
-.flower.f1 { right: 22%; } .flower.f2 { right: 8%; bottom: 40px; width: 38px; animation-delay: -1.5s; } .flower.f3 { left: 42%; bottom: 10px; width: 40px; animation-delay: -.7s; }
+.flower.f1 { right: 24%; } .flower.f2 { left: 46%; bottom: 8px; width: 38px; animation-delay: -1.5s; }
 @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 
-.sunbtn { position: fixed; z-index: 2; top: calc(env(safe-area-inset-top, 0px) + 70px); right: max(10px, env(safe-area-inset-right, 0px)); width: 92px; height: 92px; opacity: .95; }
-.sunbtn img { width: 100%; height: 100%; animation: spin 30s linear infinite; }
-.sunbtn.happy img { animation: spinfast .9s ease-out; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes spinfast { from { transform: rotate(0) scale(1.2); } to { transform: rotate(720deg) scale(1); } }
+.sunrise { position: absolute; right: 6%; bottom: 62px; width: 120px; }
 
 .chick { position: fixed; z-index: 6; left: max(10px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); width: 96px; height: 96px; }
 .chick img { width: 100%; height: 100%; animation: idle 2.4s ease-in-out infinite; transform-origin: bottom center; }
 .chick.hop img { animation: chickhop .7s ease-out; }
 @keyframes idle { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .96); } }
 @keyframes chickhop { 0% { transform: translateY(0) } 30% { transform: translateY(-50px) rotate(-12deg) } 60% { transform: translateY(0) scale(1.1,.9) } 100% { transform: none } }
-.say {
-  position: fixed; z-index: 7; left: calc(max(10px, env(safe-area-inset-left, 0px)) + 86px); bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
-  max-width: min(260px, 60vw); padding: 10px 14px; border-radius: 20px 20px 20px 4px; background: var(--card);
-  font-weight: 800; font-size: 1.1rem; box-shadow: var(--shadow); animation: popin .25s ease-out;
-}
 @keyframes popin { from { transform: scale(.4); opacity: 0; } }
 
 
@@ -114,50 +96,48 @@ img { -webkit-user-drag: none; }
   position: relative; z-index: 3; pointer-events: none;
   min-height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px 130px; max-width: 1040px; margin: 0 auto;
+  padding-block: 12px 116px; max-width: 1040px; margin: 0 auto;
 }
 .app button, .app select, .app .panel { pointer-events: auto; }
 
-.bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: #fff; text-shadow: 0 2px 0 rgba(31,43,77,.25); }
-.brand .logo { width: 48px; height: 48px; border-radius: 16px; background: var(--sun); display: grid; place-items: center; box-shadow: var(--shadow); }
-.brand .logo img { width: 36px; height: 36px; }
-.brand b { font-size: 1.5rem; font-weight: 800; line-height: 1; }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--card); font-size: .9rem; font-weight: 700; box-shadow: 0 3px 0 rgba(31,43,77,.12); }
-.chip img { width: 22px; height: 22px; }
+.bar { display: flex; align-items: center; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+.brand img { width: 54px; height: 54px; flex: none; }
+.brand b { font-size: 1.45rem; font-weight: 800; line-height: 1; padding-top: .15em; white-space: nowrap; }
+.chip { flex: none; display: grid; grid-auto-flow: column; place-items: center; gap: 6px; min-width: 46px; height: 46px; box-sizing: border-box; padding: 0 8px; border-radius: 16px; background: var(--card); font-size: .95rem; font-weight: 700; box-shadow: 0 3px 0 rgba(31,43,77,.1); }
+.chip img { width: 30px; height: 30px; }
+.chip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--card); }
-.stars { background: var(--sun); }
-.notice { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: #FFF1C7; font-size: .9rem; font-weight: 500; pointer-events: auto; }
-
+/* translation for the parent, under the French */
+.tr { display: block; font-family: system-ui, "Segoe UI", sans-serif; font-weight: 500; color: var(--ink-soft); font-size: .62em; line-height: 1.3; margin-top: .2em; }
+.q .tr, .row .tr, .mission b .tr { text-align: left; }
+.langs { border: 0; padding: 18px; border-radius: 28px; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; background: var(--card); color: var(--ink); font-family: var(--display); }
+.langs::backdrop { background: rgba(31,43,77,.45); }
+.langs div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.langs button { min-height: 54px; padding: 6px 10px; border-radius: 16px; background: #EDF6FE; font-family: var(--display), system-ui, sans-serif; font-size: 1.1rem; font-weight: 700; }
+.langs button[data-l=""] { grid-column: 1 / -1; }
+.langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .screen { flex: 1; display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
 .back { flex: none; width: 60px; height: 60px; border-radius: 20px; background: var(--card); font-size: 30px; font-weight: 800; box-shadow: var(--shadow); display: grid; place-items: center; }
 .row { display: flex; align-items: center; gap: 14px; }
-.row h2 { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.1; text-wrap: balance; display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 2px 0 rgba(31,43,77,.3); }
-.row h2 img { width: 48px; height: 48px; filter: drop-shadow(0 3px 0 rgba(31,43,77,.15)); }
+.row h2 { margin: 0; font-size: 1.8rem; font-weight: 800; line-height: 1.1; text-wrap: balance; display: flex; align-items: center; gap: 10px; }
+.row h2 img { width: 52px; height: 52px; }
 
-.hello { align-self: flex-start; display: flex; align-items: center; gap: 12px; font-size: 2.3rem; font-weight: 800; line-height: 1.05; text-align: left; color: #fff; text-shadow: 0 3px 0 rgba(31,43,77,.28); }
-.hello img { width: 64px; height: 64px; }
-.hello small { display: block; font-size: 1rem; font-weight: 700; }
-.group-title { margin: 6px 0 -4px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); font-weight: 800; opacity: .7; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.tile {
-  border-radius: 28px; padding: 16px 10px 12px; background: var(--card); box-shadow: var(--shadow);
-  display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .15s;
-}
-.tile:hover img { transform: rotate(-6deg) scale(1.06); }
-.tile img { width: 84px; height: 84px; transition: transform .2s; }
-.tile img.cv { width: 104px; height: 104px; border-radius: 26px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(31,43,77,.16); background: #fff; }
-.row h2 img.cv { border-radius: 14px; object-fit: cover; border: 3px solid #fff; filter: none; box-shadow: 0 3px 8px rgba(31,43,77,.18); }
-.tile:active { transform: scale(.95) translateY(3px); box-shadow: 0 2px 0 rgba(31,43,77,.12); }
-.tile .fr { font-size: 1.2rem; font-weight: 800; line-height: 1.15; text-align: center; }
-.tile .n { font-size: .8rem; color: var(--ink-soft); font-weight: 500; }
-
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: clamp(330px, 100vh - 350px, 660px); margin: 1vh auto auto; }
+.tile { min-width: 0; border-radius: 26px; padding: 8px 8px 12px; background: var(--card); box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform .15s; }
+.tile img.cv { width: 100%; aspect-ratio: 1; box-sizing: border-box; border-radius: 20px; object-fit: cover; }
+.tile img.cv.ico { object-fit: contain; padding: 14%; background: #EDF6FE; }
+.tile:active { transform: scale(.96) translateY(3px); box-shadow: 0 2px 0 rgba(31,43,77,.12); }
+.tile .fr { font-size: 1.15rem; font-weight: 800; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.tile .tr { font-size: .8rem; }
+.row h2 img.cv { border-radius: 14px; object-fit: cover; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; flex: 1; align-content: center; }
 .mode { border-radius: 36px; padding: 28px 16px; color: #fff; box-shadow: 0 8px 0 rgba(31,43,77,.2); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .mode img { width: 140px; height: 140px; animation: idle 2.4s ease-in-out infinite; }
 .mode b { font-size: 2rem; font-weight: 800; }
-.mode.look { background: var(--sea); }
-.mode.play { background: var(--leaf); }
+.mode.look { background: #8CCBFF; }
+.mode.play { background: #8FDDB0; }
+.mode.mime { background: #FFB02E; }
 .mode:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(31,43,77,.2); }
 
 .learn { flex: 1; display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; gap: 12px; }
@@ -173,7 +153,7 @@ img { -webkit-user-drag: none; }
 .big .hint { font-size: .9rem; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
 .big .hint img { width: 22px; height: 22px; }
 .dots { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.7); }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(31,43,77,.16); }
 .dots i.on { background: var(--sea); transform: scale(1.3); }
 
 .num { display: grid; place-items: center; gap: 6px; }
@@ -185,12 +165,12 @@ img { -webkit-user-drag: none; }
 .opt .num .apples img { width: 30px; height: 30px; }
 
 .ask { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); flex-wrap: wrap; }
-.ask .speaker { width: 68px; height: 68px; flex: none; border-radius: 50%; background: var(--berry); display: grid; place-items: center; box-shadow: 0 5px 0 rgba(31,43,77,.18); }
+.ask .speaker { width: 68px; height: 68px; flex: none; border-radius: 50%; background: #FFE9BF; display: grid; place-items: center; box-shadow: 0 5px 0 rgba(31,43,77,.18); }
 .ask .speaker img { width: 42px; height: 42px; }
 .ask .speaker.pulse { animation: pulse 1s ease-in-out 2; }
 .ask .q { font-size: 1.6rem; font-weight: 800; line-height: 1.1; min-width: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
 .progress { display: flex; gap: 4px; flex: none; }
-.progress img { width: 28px; height: 28px; opacity: .25; filter: grayscale(1); }
+.progress img { width: 26px; height: 26px; opacity: .25; filter: grayscale(1); }
 .progress img.on { opacity: 1; filter: none; }
 .opts { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); flex: 1; align-content: center; }
 .opts.three { grid-template-columns: repeat(3, 1fr); }
@@ -202,8 +182,10 @@ img { -webkit-user-drag: none; }
 .opt.right { border-color: var(--leaf); background: #E3FAEE; animation: hop .5s; }
 .opt.wrong { animation: wiggle .45s; }
 .opt.fade { opacity: .35; }
+.opt.help { border-color: var(--sun); animation: pulse 1s ease-in-out 3; }
 
-.move-card { flex: 1; min-height: 280px; }
+.move-card { flex: 1; min-height: 280px; width: 100%; box-sizing: border-box; }
+.move-card .ear { box-sizing: border-box; padding: 18%; width: clamp(220px, 72vw, 380px); aspect-ratio: 1; object-fit: contain; animation: idle 1.6s ease-in-out infinite; }
 img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow: 0 8px 22px rgba(31,43,77,.16); border: 4px solid #fff; }
 .big .pic img.main.photo { width: clamp(220px, 72vw, 380px); }
 .opt img.main.photo { width: clamp(118px, 38vw, 220px); border-radius: 18px; }
@@ -211,14 +193,26 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 .done-btn { align-self: center; padding: 16px 44px; }
 .done-btn img { width: 56px; height: 56px; }
 .win { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-.win .trophy { width: 170px; height: 170px; animation: hop 1s ease-in-out infinite alternate; }
-.win h2 { margin: 0; font-size: 3rem; font-weight: 800; color: #fff; text-shadow: 0 3px 0 rgba(31,43,77,.3); }
+.win .trophy { width: 110px; height: 110px; animation: hop 1s ease-in-out infinite alternate; }
+.win h2 { margin: 0; font-size: 3rem; font-weight: 800; }
 .win .got { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-.win .got img { width: 52px; height: 52px; }
+.win .got img { width: 40px; height: 40px; }
 .win .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+/* after a game: something to do for real, away from the screen */
+.mission { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; width: 100%; max-width: 520px; box-sizing: border-box; padding: 14px; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); text-align: left; animation: popin .3s ease-out; }
+.mission img.main, .mission .blob { width: 120px; height: 120px; }
+.mission img.main.photo { border-radius: 20px; }
+.mission b { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+.mission .tip { grid-column: 1 / -1; margin: 0; padding-top: 10px; border-top: 2px dashed #CFE3F5; font-size: .95rem; line-height: 1.4; font-weight: 500; color: var(--ink-soft); }
+.bye .trophy { animation: idle 3s ease-in-out infinite; }
+.bye h2 { font-size: 2.2rem; }
+.hold { position: relative; overflow: hidden; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.8); font-size: .9rem; font-weight: 700; touch-action: none; }
+.hold::before { content: ""; position: absolute; inset: 0; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+.hold.on::before { transform: scaleX(1); transition: transform 2s linear !important; }
+.hold span { position: relative; }
 .btn { padding: 14px 24px; border-radius: 22px; font-size: 1.4rem; font-weight: 800; box-shadow: var(--shadow); background: var(--card); display: inline-flex; align-items: center; gap: 10px; }
 .btn img { width: 48px; height: 48px; }
-.btn.go { background: var(--leaf); color: #fff; }
+.btn.go { background: #D3F4DF; }
 
 .panel { margin-top: 12px; padding: 16px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); display: grid; gap: 12px; font-size: .95rem; }
 .panel h3 { margin: 0; font-size: 1.1rem; }
@@ -233,8 +227,6 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 .rain i { width: 12px; height: 18px; border-radius: 3px; }
 .rain img { width: 38px; height: 38px; }
 @keyframes fall { to { transform: translateY(calc(100vh + 120px)) rotate(var(--r)); } }
-body.flash .app { animation: flashy .6s ease-out; }
-@keyframes flashy { 0% { filter: brightness(1); transform: scale(1); } 30% { filter: brightness(1.25) saturate(1.3); transform: scale(1.02); } 100% { filter: none; transform: none; } }
 .chick.dance img { animation: dance .45s ease-in-out 5; }
 @keyframes dance { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-16deg) translateY(-12px) scale(1.1) } 75% { transform: rotate(16deg) translateY(-12px) scale(1.1) } }
 .chick.bounce img { animation: wiggle .45s; }
@@ -255,64 +247,69 @@ body.flash .app { animation: flashy .6s ease-out; }
   .learn .arrow { justify-self: center; }
   .opts.three { grid-template-columns: repeat(2, 1fr); }
   .opts.three .opt:nth-child(3) { grid-column: 1 / -1; }
+  .modes { gap: 12px; }
+  .mode { padding: 14px; border-radius: 30px; }
+  .mode img { width: 112px; height: 112px; }
   .opt { min-height: 160px; }
-  .hello { font-size: 1.8rem; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .tile img { width: 72px; height: 72px; }
-  .sunbtn { width: 64px; height: 64px; top: calc(env(safe-area-inset-top, 0px) + 64px); }
+  .grid { gap: 10px; }
+  .tile { border-radius: 22px; padding: 6px 6px 10px; gap: 6px; }
+  .tile img.cv { border-radius: 17px; }
+  .tile .fr { font-size: .95rem; }
+  .tile .tr { font-size: .72rem; }
+  .brand b { font-size: 1.15rem; white-space: normal; max-width: 5.2em; }
+  .brand img { width: 46px; height: 46px; }
+  .brand { gap: 6px; }
+  .chip { min-width: 42px; height: 42px; }
+  .sunrise { width: 84px; bottom: 70px; }
   .chick { width: 80px; height: 80px; }
 }
 </style>
 
 <div class="loader" id="loader">
-  <div class="eggbox"><span class="shadow"></span><img class="egg" src="img/egg.png" alt=""><img class="hatch" src="img/hatching-chick.png" alt=""></div>
+  <div class="eggbox"><span class="shadow"></span><img class="egg" src="art/egg.webp" alt=""><img class="hatch" src="art/hatch.webp" alt=""></div>
   <div class="ldots"><i></i><i></i><i></i></div>
 </div>
 
 <div class="scene" aria-hidden="true">
-  <img class="cloud c1" src="img/cloud.png" alt="">
-  <img class="cloud c2" src="img/cloud.png" alt="">
-  <img class="cloud c3" src="img/cloud.png" alt="">
+  <img class="cloud c1" src="art/cloud.webp" alt="">
+  <img class="cloud c2" src="art/cloud.webp" alt="">
+  <img class="sunrise" src="art/sun.webp" alt="">
   <svg class="hills" viewBox="0 0 1200 150" preserveAspectRatio="none">
     <path class="back" d="M0 80 C 180 20, 360 30, 520 70 S 860 120, 1200 40 L1200 150 L0 150 Z"/>
     <path class="front" d="M0 120 C 220 70, 420 80, 640 110 S 1000 140, 1200 95 L1200 150 L0 150 Z"/>
   </svg>
-  <img class="flower f1" src="img/tulip.png" alt="">
-  <img class="flower f2" src="img/sunflower.png" alt="">
-  <img class="flower f3" src="img/blossom.png" alt="">
+  <img class="flower f1" src="art/tulip.webp" alt="">
+  <img class="flower f2" src="art/daisy.webp" alt="">
 </div>
-<button type="button" class="sunbtn" id="sun" aria-label="Le soleil"><img src="img/sun-with-face.png" alt=""></button>
-<button type="button" class="chick" id="chick" aria-label="Poussin"><img src="img/baby-chick.png" alt=""></button>
-<div class="say" id="say" hidden></div>
+<button type="button" class="chick" id="chick" aria-label="Poussin"><img src="art/wave.webp" alt=""></button>
 
 <div class="app" id="app">
   <header class="bar">
-    <div class="brand">
-      <div class="logo"><img src="img/hatching-chick.png" alt=""></div>
-      <b class="ol">Petit Français</b>
-    </div>
-    <button class="chip stars" id="starChip" type="button" aria-label="Étoiles gagnées"><img src="img/star.png" alt=""><span id="starCount">0</span></button>
-    <button class="chip" id="parentBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="panel">Parents</button>
-    <button class="chip" id="fsBtn" type="button" aria-pressed="false" aria-label="Plein écran" hidden><span aria-hidden="true">⛶</span><span id="fsTxt">Plein écran</span></button>
+    <div class="brand"><img src="art/logo.webp" alt=""><b>Petit Français</b></div>
+    <button class="chip" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Langue / Language"><img src="art/world.webp" alt=""><span id="langCode"></span></button>
+    <button class="chip" id="parentBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="panel" aria-label="Réglages des parents"><img src="art/parents.webp" alt=""></button>
+    <button class="chip" id="fsBtn" type="button" aria-pressed="false" aria-label="Plein écran" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="fsPath" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </header>
 
-  <div class="notice" id="notice" hidden></div>
-
   <section class="panel" id="panel" hidden>
-    <h3>Réglages</h3>
-    <label>Vitesse de la voix
-      <span class="seg" id="speedSeg"><button type="button" data-v="0.8">Lente</button><button type="button" data-v="1">Normale</button></span>
+    <h3 data-t="Réglages"></h3>
+    <label><span data-t="Durée"></span>
+      <span class="seg" id="sessSeg"><button type="button" data-v="5" dir="ltr">5 min</button><button type="button" data-v="10" dir="ltr">10 min</button><button type="button" data-v="0" data-t="Sans limite"></button></span>
     </label>
-    <label>Images par question dans les jeux
+    <label><span data-t="Images par question"></span>
       <span class="seg" id="optSeg"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></span>
     </label>
-    <label>Afficher le mot écrit
-      <span class="seg" id="wordSeg"><button type="button" data-v="1">Oui</button><button type="button" data-v="0">Non</button></span>
+    <label><span data-t="Vitesse de la voix"></span>
+      <span class="seg" id="speedSeg"><button type="button" data-v="0.8" data-t="Lente"></button><button type="button" data-v="1" data-t="Normale"></button></span>
     </label>
-    <p>Cinq minutes par jour suffisent. Il touche l’image, l’écoute, et la répète à voix haute. Commencez par « Je dis » et « La maîtresse dit ». Les jeux retiennent ce qu’il réussit ou rate : jamais deux fois la même question d’affilée, et les erreurs reviennent un peu plus tard.</p>
-    <p><a href="guide.html" target="_blank" rel="noopener">Lire le guide de l’appli</a></p>
-    <p id="iosTip" hidden>Sur iPhone, pour le plein écran : bouton Partager, puis « Sur l’écran d’accueil ». L’appli s’ouvre alors sans barre d’adresse.</p>
+    <label><span data-t="Mot écrit"></span>
+      <span class="seg" id="wordSeg"><button type="button" data-v="1" data-t="Oui"></button><button type="button" data-v="0" data-t="Non"></button></span>
+    </label>
+    <p><span data-t="Cinq minutes par jour, avec un adulte."></span> <a href="guide.html" target="_blank" rel="noopener" data-t="Le guide"></a></p>
+    <p id="iosTip" hidden><span data-t="Plein écran"></span> (iPhone) : Partager → Sur l’écran d’accueil</p>
   </section>
+
+  <dialog class="langs" id="langs" aria-label="Langue / Language"><div></div></dialog>
 
   <main class="screen" id="screen"></main>
 </div>
@@ -320,38 +317,38 @@ body.flash .app { animation: flashy .6s ease-out; }
 <script>
 (function () {
   // ---------- Content ----------
-  // Each item: [French text, fallback emoji, drawing]. Colours: [text, hex]. Numbers: [text, count].
+  // Each item: [French text, "", drawing]. Colours: [text, hex]. Numbers: [text, count].
   // Every phrase is read by the same young voice; everything else is sound effects and animation.
   const CATS = /*DATA*/[
-    {"id":"je-dis","fr":"Je dis","v":"b","coverScene":"scene/bonjour.jpg","items":[
-      ["Bonjour !","Waving hand","scene/bonjour.jpg"],["Au revoir !","Door","scene/au-revoir.jpg"],["Merci !","Folded hands","scene/merci.jpg"],["S'il te plaît","Pleading face","scene/s-il-te-plait.jpg"],
-      ["Oui","Thumbs up","scene/oui.jpg"],["Non","Thumbs down","scene/non.jpg"],["Je peux aller aux toilettes ?","Toilet","scene/toilettes.jpg"],["J'ai faim","Fork and knife with plate","scene/faim.jpg"],
-      ["J'ai soif","Cup with straw","scene/soif.jpg"],["J'ai mal","Face with head-bandage","scene/mal.jpg"],["Il m'a fait mal","Adhesive bandage","scene/fait-mal.jpg"],["Aide-moi, s'il te plaît","Open hands","scene/aide-moi.jpg"],
-      ["Je ne comprends pas","Confused face","scene/comprends-pas.jpg"],["J'ai fini !","Check mark button","scene/fini.jpg"],["Je suis fatigué","Sleeping face","scene/fatigue.jpg"],["J'ai froid","Cold face","scene/froid.jpg"],
-      ["Je veux ma maman","Crying face","scene/maman.jpg"],["C'est à moi !","Wrapped gift","scene/a-moi.jpg"],["Je peux jouer ?","Puzzle piece","scene/jouer.jpg"],["Pardon","Pensive face","scene/pardon.jpg"]]},
-    {"id":"copains","fr":"Avec les copains","v":"b","coverScene":"scene/jouer-avec-moi.jpg","items":[
+    {"id":"je-dis","fr":"Je dis","short":"Je dis","v":"b","coverScene":"scene/bonjour.jpg","items":[
+      ["Bonjour !","","scene/bonjour.jpg"],["Au revoir !","","scene/au-revoir.jpg"],["Merci !","","scene/merci.jpg"],["S'il te plaît","","scene/s-il-te-plait.jpg"],
+      ["Oui","","scene/oui.jpg"],["Non","","scene/non.jpg"],["Je peux aller aux toilettes ?","","scene/toilettes.jpg"],["J'ai faim","","scene/faim.jpg"],
+      ["J'ai soif","","scene/soif.jpg"],["J'ai mal","","scene/mal.jpg"],["Il m'a fait mal","","scene/fait-mal.jpg"],["Aide-moi, s'il te plaît","","scene/aide-moi.jpg"],
+      ["Je ne comprends pas","","scene/comprends-pas.jpg"],["J'ai fini !","","scene/fini.jpg"],["Je suis fatigué","","scene/fatigue.jpg"],["J'ai froid","","scene/froid.jpg"],
+      ["Je veux ma maman","","scene/maman.jpg"],["C'est à moi !","","scene/a-moi.jpg"],["Je peux jouer ?","","scene/jouer.jpg"],["Pardon","","scene/pardon.jpg"]]},
+    {"id":"copains","fr":"Avec les copains","short":"Copains","v":"b","coverScene":"scene/jouer-avec-moi.jpg","items":[
       ["Tu veux jouer avec moi ?","","scene/jouer-avec-moi.jpg"],["Comment tu t'appelles ?","","scene/appelles.jpg"],["À mon tour !","","scene/mon-tour.jpg"],["Attends-moi !","","scene/attends-moi.jpg"],
       ["Moi aussi !","","scene/moi-aussi.jpg"],["Encore !","","scene/encore.jpg"],["C'est quoi ?","","scene/c-est-quoi.jpg"],["Je ne veux pas","","scene/veux-pas.jpg"],
       ["Je suis content !","","scene/content.jpg"],["Je suis triste","","scene/triste.jpg"],["J'ai chaud","","scene/chaud.jpg"],["Je suis tombé","","scene/tombe.jpg"],["Où est papa ?","","scene/papa.jpg"]]},
-    {"id":"maitresse","fr":"La maîtresse dit","v":"t","coverScene":"scene/maitresse.jpg","items":[
-      ["Écoute","Ear","scene/ecoute.jpg"],["Regarde","Eyes","scene/regarde.jpg"],["Chut !","Shushing face","scene/chut.jpg"],["Assieds-toi","Chair","scene/assieds-toi.jpg"],["Lève-toi","Person standing","scene/leve-toi.jpg"],
-      ["Viens ici","Person walking","scene/viens-ici.jpg"],["Mets-toi en rang","Footprints","scene/rang.jpg"],["Donne la main","Handshake","scene/donne-la-main.jpg"],["On range !","Basket","scene/on-range.jpg"],
-      ["Lave-toi les mains","Soap","scene/lave-mains.jpg"],["Mets ton manteau","Coat","scene/manteau.jpg"],["Attends ton tour","Hourglass not done","scene/attends.jpg"],["Lève le doigt","Person raising hand","scene/leve-doigt.jpg"],
-      ["Attention !","Warning","scene/attention.jpg"],["Doucement","Snail","scene/doucement.jpg"],["Arrête !","Stop sign","scene/arrete.jpg"],["C'est l'heure de manger","Fork and knife","scene/manger.jpg"],
-      ["C'est l'heure de la sieste","Bed","scene/sieste.jpg"],["C'est la récréation !","Soccer ball","scene/recre.jpg"],["Bravo !","Clapping hands","scene/bravo.jpg"]]},
-    {"id":"classe","fr":"En classe","v":"t","coverScene":"scene/chante.jpg","items":[
+    {"id":"maitresse","fr":"La maîtresse dit","short":"Maîtresse","v":"t","coverScene":"scene/maitresse.jpg","items":[
+      ["Écoute","","scene/ecoute.jpg"],["Regarde","","scene/regarde.jpg"],["Chut !","","scene/chut.jpg"],["Assieds-toi","","scene/assieds-toi.jpg"],["Lève-toi","","scene/leve-toi.jpg"],
+      ["Viens ici","","scene/viens-ici.jpg"],["Mets-toi en rang","","scene/rang.jpg"],["Donne la main","","scene/donne-la-main.jpg"],["On range !","","scene/on-range.jpg"],
+      ["Lave-toi les mains","","scene/lave-mains.jpg"],["Mets ton manteau","","scene/manteau.jpg"],["Attends ton tour","","scene/attends.jpg"],["Lève le doigt","","scene/leve-doigt.jpg"],
+      ["Attention !","","scene/attention.jpg"],["Doucement","","scene/doucement.jpg"],["Arrête !","","scene/arrete.jpg"],["C'est l'heure de manger","","scene/manger.jpg"],
+      ["C'est l'heure de la sieste","","scene/sieste.jpg"],["C'est la récréation !","","scene/recre.jpg"],["Bravo !","","scene/bravo.jpg"]]},
+    {"id":"classe","fr":"En classe","short":"En classe","v":"t","coverScene":"scene/chante.jpg","items":[
       ["Ça va ?","","scene/ca-va.jpg"],["On chante !","","scene/chante.jpg"],["On dessine","","scene/dessine.jpg"],["Ferme les yeux","","scene/ferme-yeux.jpg"],
       ["Partage avec les copains","","scene/partage.jpg"],["On ne tape pas","","scene/tape-pas.jpg"],["Mets tes chaussons","","scene/chaussons.jpg"],["Bois de l'eau","","scene/eau.jpg"],
       ["Dis merci","","scene/dis-merci.jpg"],["Maman va venir","","scene/maman-va-venir.jpg"],["Mouche ton nez","","scene/mouche.jpg"],["Finis ton assiette","","scene/assiette.jpg"]]},
-    {"id":"ecole","fr":"Mon école","v":"t","coverScene":"scene/ecole.jpg","items":[
-      ["la maîtresse","Woman teacher","scene/maitresse.jpg"],["l'ATSEM","Woman","scene/atsem.jpg"],["les copains","Children crossing","scene/copains.jpg"],["le doudou","Teddy bear","scene/doudou.jpg"],
-      ["le cartable","Backpack","scene/cartable.jpg"],["l'école","School","scene/ecole.jpg"],["le goûter","Cookie","scene/gouter.jpg"],["le crayon","Crayon","scene/crayon.jpg"],["le livre","Green book","scene/livre.jpg"],["les chaussures","Running shoe","scene/chaussures.jpg"],
+    {"id":"ecole","fr":"Mon école","short":"L'école","v":"t","coverScene":"scene/ecole.jpg","items":[
+      ["la maîtresse","","scene/maitresse.jpg"],["l'ATSEM","","scene/atsem.jpg"],["les copains","","scene/copains.jpg"],["le doudou","","scene/doudou.jpg"],
+      ["le cartable","","scene/cartable.jpg"],["l'école","","scene/ecole.jpg"],["le goûter","","scene/gouter.jpg"],["le crayon","","scene/crayon.jpg"],["le livre","","scene/livre.jpg"],["les chaussures","","scene/chaussures.jpg"],
       ["la cour","","scene/cour.jpg"],["le toboggan","","scene/toboggan.jpg"],["la cantine","","scene/cantine.jpg"],["le ballon","","scene/ballon.jpg"],["les jouets","","scene/jouets.jpg"],["la chaise","","scene/chaise.jpg"],["les ciseaux","","scene/ciseaux.jpg"]]},
-    {"id":"couleurs","fr":"Les couleurs","v":"t","type":"color","items":[
+    {"id":"couleurs","fr":"Les couleurs","short":"Couleurs","v":"t","type":"color","coverArt":"palette","items":[
       ["rouge","#E53935"],["bleu","#1E88E5"],["jaune","#FDD835"],["vert","#43A047"],["orange","#FB8C00"],["rose","#F48FB1"],["noir","#212121"],["blanc","#FFFFFF"]]},
-    {"id":"nombres","fr":"Je compte","v":"t","type":"number","items":[
+    {"id":"nombres","fr":"Je compte","short":"Je compte","v":"t","type":"number","coverArt":"blocks","items":[
       ["un","1"],["deux","2"],["trois","3"],["quatre","4"],["cinq","5"],["six","6"],["sept","7"],["huit","8"]]},
-    {"id":"bouge","fr":"Bouge avec Poussin","v":"m","coverScene":"scene/comme-moi.jpg","type":"move","items":[
+    {"id":"bouge","fr":"Bouge avec Poussin","short":"Bouge","v":"m","coverScene":"scene/comme-moi.jpg","type":"move","items":[
       ["Lève les bras !","","scene/leve-bras.jpg"],["Tape dans tes mains !","","scene/tape-mains.jpg"],["Saute !","","scene/saute.jpg"],["Tourne !","","scene/tourne.jpg"],
       ["Marche !","","scene/marche.jpg"],["Cours !","","scene/cours.jpg"],["Assieds-toi !","","scene/assieds-toi.jpg"],["Lève-toi !","","scene/leve-toi.jpg"],
       ["Accroupis-toi !","","scene/accroupis.jpg"],["Danse !","","scene/danse.jpg"],["Montre ton nez !","","scene/nez.jpg"],["Fais comme moi !","","scene/comme-moi.jpg"],
@@ -360,11 +357,44 @@ body.flash .app { animation: flashy .6s ease-out; }
   // "Le grand jeu": every phrase (not colours, numbers or movements) mixed together
   const ESSENTIALS = CATS.filter(c => !c.type);
   const ALL_ID = "tout";
-  CATS.splice(ESSENTIALS.length, 0, { id: ALL_ID, fr: "Le grand jeu", coverScene: "scene/bravo.jpg", items: ESSENTIALS.flatMap(c => c.items) });
-  const COMMON = /*COMMON*/{ "teacher": [], "chick": [] }/*ENDCOMMON*/;
+  CATS.splice(ESSENTIALS.length, 0, { id: ALL_ID, fr: "Le grand jeu", short: "Grand jeu", coverScene: "scene/bravo.jpg", items: ESSENTIALS.flatMap(c => c.items) });
+  const COMMON = /*COMMON*/{ "chick": ["C'est fini pour aujourd'hui. À bientôt !"] }/*ENDCOMMON*/;
+  // Missions: after a game, one thing to do for real. [what the voice says, picture key (scene, image name or #colour), tip for the adult]
+  const MISSIONS = /*MISSIONS*/{
+    "je-dis": [
+      ["Va dire bonjour à quelqu'un !", "scene/bonjour.jpg", "Allez-y ensemble."],
+      ["Demande de l'eau !", "scene/soif.jpg", "Attendez qu'il dise « J'ai soif »."],
+      ["Dis merci à quelqu'un !", "scene/merci.jpg", "Donnez-lui un petit objet."]],
+    "copains": [
+      ["Joue avec quelqu'un !", "scene/jouer-avec-moi.jpg", "Faites rouler un ballon, chacun son tour."],
+      ["Fais ton plus beau sourire !", "scene/content.jpg", "Puis faites une tête triste."]],
+    "maitresse": [
+      ["Va te laver les mains !", "scene/lave-mains.jpg", "Nommez l'eau, le savon, la serviette."],
+      ["Range un jouet !", "scene/on-range.jpg", "Rangez avec lui."],
+      ["Va chercher ton manteau !", "scene/manteau.jpg", "Laissez-le le mettre tout seul."]],
+    "classe": [
+      ["Chante une chanson !", "scene/chante.jpg", "Dans la langue que vous voulez."],
+      ["Fais un dessin !", "scene/dessine.jpg", "Demandez-lui : « C'est quoi ? »"]],
+    "ecole": [
+      ["Va chercher ton doudou !", "scene/doudou.jpg", "Dites bonjour au doudou."],
+      ["Montre tes chaussures !", "scene/chaussures.jpg", "De quelle couleur sont-elles ?"],
+      ["Regarde un livre avec quelqu'un !", "scene/livre.jpg", "Parlez des images, sans lire."]],
+    "couleurs": [
+      ["Trouve quelque chose de rouge !", "#E53935", "Cherchez ensemble."],
+      ["Trouve quelque chose de bleu !", "#1E88E5", "Cherchez ensemble."]],
+    "nombres": [
+      ["Compte tes doigts !", "hands", "Comptez avec lui, à voix haute."]],
+    "bouge": [
+      ["Danse avec quelqu'un !", "scene/danse.jpg", "Mettez votre musique préférée."],
+      ["Saute trois fois !", "scene/saute.jpg", "Comptez : un, deux, trois !"]]
+  }/*ENDMISSIONS*/;
+  // Teacher's instructions he can act out ("Fais-le" mode)
+  const MIME = {
+    maitresse: ["Écoute", "Regarde", "Chut !", "Assieds-toi", "Lève-toi", "Viens ici", "Donne la main", "On range !", "Lave-toi les mains", "Mets ton manteau", "Lève le doigt", "Doucement", "Arrête !"],
+    classe: ["On chante !", "On dessine", "Ferme les yeux", "Mets tes chaussons", "Bois de l'eau", "Mouche ton nez"]
+  };
   const ROUNDS = 6;
-  const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const src = n => "img/" + slug(n) + ".png";
+  const src = n => "art/" + n + ".webp";
   const img = (n, cls) => '<img src="' + src(n) + '" alt=""' + (cls ? ' class="' + cls + '"' : "") + ' draggable="false">';
 
   // ---------- Prefs (per device) ----------
@@ -372,7 +402,7 @@ body.flash .app { animation: flashy .6s ease-out; }
     get(k, d) { try { const v = localStorage.getItem("pf_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem("pf_" + k, JSON.stringify(v)); } catch (e) {} }
   };
-  const prefs = { speed: store.get("speed", 1), opts: store.get("opts", 2), word: store.get("word", 1), stars: store.get("stars", 0) };
+  const prefs = { speed: store.get("speed", 1), opts: store.get("opts", 2), word: store.get("word", 1), stars: store.get("stars", 0), sess: store.get("sess", 5) };
 
   // ---------- Voice: recorded clips, robot voice only as a fallback ----------
   const clips = {};          // text -> data URI, every voice in one file
@@ -438,7 +468,7 @@ body.flash .app { animation: flashy .6s ease-out; }
         slide:  () => tone("sine", 400, 1600, 0, .45, .2),
         ding:   () => { tone("sine", 1046, 0, 0, .3, .25); tone("sine", 1568, 0, .08, .4, .22); },
         yay:    () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone("triangle", f, 0, i * .07, .3, .2)); noise(.3, .4, .35, 6000); tone("sine", 2093, 0, .35, .3, .12); },
-        bwomp:  () => { tone("sawtooth", 300, 260, 0, .22, .12); tone("sawtooth", 260, 120, .24, .45, .12); },
+        hmm:    () => { tone("sine", 392, 0, 0, .18, .16); tone("sine", 330, 0, .16, .28, .16); },   // soft: a mistake is not a punishment
         tada:   () => {
           [[523, 0], [523, .12], [523, .24], [659, .36], [784, .6], [1046, .9]].forEach(([f, at]) => { tone("triangle", f, 0, at, .35, .25); tone("square", f / 2, 0, at, .3, .05); });
           [0, .36, .9].forEach(at => noise(at, .3, .5, 5000)); noise(1.2, .9, .4, 7000);
@@ -457,9 +487,7 @@ body.flash .app { animation: flashy .6s ease-out; }
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  const coverImg = (c, cls) => c.coverScene ? '<img src="' + c.coverScene + '" alt="" class="' + cls + '" draggable="false">'
-    : c.type === "color" ? '<span class="blob" style="--c:#E53935"></span>'
-    : '<span class="num cvnum"><span class="digit">123</span></span>';
+  const coverImg = (c, cls) => '<img src="' + (c.coverArt ? src(c.coverArt) : c.coverScene) + '" alt="" class="' + cls + (c.coverArt ? " ico" : "") + '" draggable="false">';
   // warm the cache so drawings appear instantly in lessons and games
   setTimeout(() => { const seen = new Set(); CATS.forEach(c => c.items.forEach(it => { if (it[2] && !seen.has(it[2])) { seen.add(it[2]); new Image().src = it[2]; } })); }, 2500);
   const picKey = it => it[2] || it[1];
@@ -467,18 +495,17 @@ body.flash .app { animation: flashy .6s ease-out; }
     if (cat.type === "color") return '<span class="blob" style="--c:' + item[1] + '"></span>';
     if (cat.type === "number") {
       const n = +item[1];
-      return '<span class="num"><span class="digit">' + n + '</span><span class="apples">' + Array.from({ length: n }, () => img("Red apple")).join("") + "</span></span>";
+      return '<span class="num"><span class="digit">' + n + '</span><span class="apples">' + Array.from({ length: n }, () => img("apple")).join("") + "</span></span>";
     }
-    if (item[2]) return '<img src="' + item[2] + '" alt="" class="main photo" draggable="false">';
-    return img(item[1], "main");
+    return '<img src="' + item[2] + '" alt="" class="main photo" draggable="false">';
   }
   const askText = (cat, word) => word;   // the question is just the phrase itself
-  function addStars(n) { prefs.stars += n; store.set("stars", prefs.stars); document.getElementById("starCount").textContent = prefs.stars; }
+  function addStars(n) { prefs.stars += n; store.set("stars", prefs.stars); }
   function burst(x, y, names, count) {
     const b = document.createElement("div"); b.className = "burst";
     x = x == null ? innerWidth / 2 : x; y = y == null ? innerHeight * .45 : y;
     for (let i = 0; i < (count || 20); i++) {
-      const s = document.createElement("img"); s.src = src(pick(names || ["Star","Party popper","Sparkles","Glowing star","Balloon"])); s.alt = "";
+      const s = document.createElement("img"); s.src = src(pick(names || ["star","balloon","daisy"])); s.alt = "";
       const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 220;
       s.style.left = (x - 20) + "px"; s.style.top = (y - 20) + "px";
       s.style.setProperty("--x", Math.cos(a) * d + "px"); s.style.setProperty("--y", Math.sin(a) * d + "px"); s.style.setProperty("--r", (Math.random() * 540 - 270) + "deg");
@@ -490,7 +517,7 @@ body.flash .app { animation: flashy .6s ease-out; }
   // confetti and stars falling from the top of the screen
   function rain(n) {
     const box = document.createElement("div"); box.className = "rain";
-    const names = ["Star", "Party popper", "Sparkles", "Glowing star", "Balloon", "Red apple", "Sunflower", "Tulip", "Baby chick"];
+    const names = ["star", "balloon", "daisy", "tulip"];
     for (let i = 0; i < (n || 36); i++) {
       const e = document.createElement(Math.random() < .55 ? "i" : "img");
       if (e.tagName === "IMG") { e.src = src(pick(names)); e.alt = ""; }
@@ -503,26 +530,20 @@ body.flash .app { animation: flashy .6s ease-out; }
     }
     document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
   }
-  function party(el) {
-    const r = el ? el.getBoundingClientRect() : null;
-    burst(r ? r.left + r.width / 2 : null, r ? r.top + r.height / 2 : null, null, 34);
-    rain(30); dance(); flash();
+  // right answer: a small sound and Poussin dances. Confetti is kept for the end of a game.
+  function cheer() { sfx("ding"); dance(); }
+  let danceTimer;
+  function dance() {
+    chick.classList.remove("dance"); void chick.offsetWidth; chick.classList.add("dance");
+    chick.firstChild.src = src("cheer"); clearTimeout(danceTimer); danceTimer = setTimeout(() => { chick.firstChild.src = src("wave"); }, 2300);
   }
-  function dance() { chick.classList.remove("dance"); void chick.offsetWidth; chick.classList.add("dance"); }
-  function flash() { document.body.classList.remove("flash"); void document.body.offsetWidth; document.body.classList.add("flash"); }
+  ["cheer", "listen", "trophy", "check"].forEach(n => { new Image().src = src(n); });
 
   // ---------- Poussin the chick & the sun ----------
-  const chick = document.getElementById("chick"), bubbleText = document.getElementById("say");
-  let sayTimer;
+  const chick = document.getElementById("chick");
   chick.onclick = () => {
     sfx(pick(["squeak", "boing", "slide"])); dance();
-    const r = chick.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["Sparkles", "Glowing star", "Balloon", "Baby chick"], 16);
-  };
-  const sun = document.getElementById("sun");
-  sun.onclick = () => {
-    sun.classList.remove("happy"); void sun.offsetWidth; sun.classList.add("happy");
-    const r = sun.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["Sparkles","Glowing star"], 18);
-    sfx("slide"); rain(16);
+    const r = chick.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["star", "daisy", "tulip"], 10);
   };
   // Poussin hops by himself now and then
   setInterval(() => { if (!document.hidden && Math.random() < .5) { chick.classList.remove("hop"); void chick.offsetWidth; chick.classList.add("hop"); } }, 4000);
@@ -538,7 +559,8 @@ body.flash .app { animation: flashy .6s ease-out; }
     let best = 0, bs = -Infinity;
     const block = Math.min(2, cat.items.length - 1);
     cat.items.forEach((it, i) => {
-      const t = it[0], s = stats[t] || { b: 0, due: 0, n: 0 }, asked = g.asked[t] || 0;
+      if (g.only && !g.only.includes(it[0])) return;
+      const t = (g.mem || "") + it[0], s = stats[t] || { b: 0, due: 0, n: 0 }, asked = g.asked[t] || 0;
       let sc = (clock - s.due) * 6 - s.b * 4;
       if (!s.n) sc += 25;                                  // never seen yet: bring it in
       if (g.wrong[t] && !g.fixed[t]) sc += 400;            // a mistake comes back soon
@@ -559,53 +581,121 @@ body.flash .app { animation: flashy .6s ease-out; }
     store.set("st", stats); store.set("clock", clock); store.set("recent", recent);
   }
 
+  // ---------- Language of the family ----------
+  // The child always hears French. Choosing a language adds a small translation for the parent, from lang/<code>.json.
+  const LANGS = [["ar", "العربية"], ["tr", "Türkçe"], ["pt", "Português"], ["es", "Español"], ["en", "English"], ["uk", "Українська"], ["ru", "Русский"], ["ro", "Română"], ["fa", "دری"], ["zh", "中文"]];
+  const known = l => LANGS.some(x => x[0] === l) ? l : "";
+  let lang = "", dict = {};
+  const tr = t => dict[t.replace(/\s*!$/, "")] || "";
+  const rtl = () => lang === "ar" || lang === "fa" ? "rtl" : "ltr";
+  // small translated line under a French text; T() is for the parent's own texts: translated, or French
+  const sub = t => { const x = tr(t); return x ? '<span class="tr" lang="' + lang + '" dir="' + rtl() + '">' + esc(x) + "</span>" : ""; };
+  const T = t => tr(t) || t;
+  async function setLang(l, save) {
+    l = known(l);
+    let d = {};
+    if (l) { try { const r = await fetch("lang/" + l + ".json"); if (!r.ok) throw 0; d = await r.json(); } catch (e) { return; } }
+    lang = l; dict = d;
+    if (save) store.set("lang", l);
+    document.getElementById("langCode").textContent = l ? l.toUpperCase() : "";
+    panel.dir = rtl(); panel.lang = l || "fr";
+    document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); });
+    langs.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === l)));
+    if (state.target != null || !/^(game|move)$/.test(state.view)) render();
+  }
+
+  // ---------- Session length ----------
+  // Counts the time he is really playing (page visible, touched in the last minute). When it is over, the game he is
+  // in goes on to its end, then Poussin says goodbye. A break of 30 minutes starts a new session.
+  const BREAK = 30 * 60e3;
+  let sess = store.get("sessUsed", { used: 0, last: 0 }), touched = Date.now();
+  const rested = () => Date.now() - sess.last > BREAK;
+  const newSession = () => { sess = { used: 0, last: Date.now() }; store.set("sessUsed", sess); };
+  if (rested()) newSession();
+  const timeUp = () => prefs.sess > 0 && sess.used >= prefs.sess * 60;
+  document.addEventListener("pointerdown", () => { touched = Date.now(); }, true);
+  setInterval(() => {
+    if (document.hidden) return;
+    if (rested()) { newSession(); if (state.view === "bye") go("home"); return; }
+    if (state.view === "bye" || Date.now() - touched > 60e3) return;
+    sess.used++; sess.last = Date.now();
+    if (sess.used % 5 === 0) store.set("sessUsed", sess);
+  }, 1000);
+
+  // ---------- Missions ----------
+  let lastMission = "";
+  function pickMission(cat) {
+    const all = cat && MISSIONS[cat.id] || Object.values(MISSIONS).flat();
+    const m = pick(all.filter(x => x[0] !== lastMission)) || all[0];
+    lastMission = m[0]; return m;
+  }
+  function missionHTML(m) {
+    const k = m[1], pic = k[0] === "#" ? '<span class="blob" style="--c:' + k + '"></span>' : /^scene/.test(k) ? '<img src="' + k + '" alt="" class="main photo" draggable="false">' : img(k, "main");
+    return '<button type="button" class="mission" id="mission" aria-label="' + esc(m[0]) + '">' + pic + "<b>" + esc(m[0]) + sub(m[0]) + '</b><span class="tip" dir="' + rtl() + '">' + esc(T("Avec un adulte :") + " " + T(m[2])) + "</span></button>";
+  }
+
   // ---------- Screens ----------
+  const panel = document.getElementById("panel"), langs = document.getElementById("langs");
   let state = { view: "home" };
   function go(view, extra) {
+    if ((view === "home" || view === "cat") && timeUp()) view = "bye";   // never in the middle of a game
     state = Object.assign({ view }, extra || {});
     render(); window.scrollTo(0, 0);
   }
-  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove })[state.view](); }
-  const stars = n => Array.from({ length: n.total }, (_, i) => '<img src="' + src("Star") + '" alt="" class="' + (i < n.score ? "on" : "") + '">').join("");
+  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove, bye: renderBye })[state.view](); }
+  const stars = n => Array.from({ length: n.total }, (_, i) => '<img src="' + src("star") + '" alt="" class="' + (i < n.score ? "on" : "") + '">').join("");
 
   // ----- Bouge avec Poussin: Poussin gives a movement, he does it, then taps ✓ -----
   const MOVE_ROUNDS = 6;
-  function startMove(ci) {
-    state = { view: "move", cat: ci, total: MOVE_ROUNDS, r: 0, score: 0, asked: {}, wrong: {}, fixed: {} };
+  // With mime = true, the same game uses the teacher's instructions: the picture stays hidden for a few seconds,
+  // so he has to understand the words before he sees the answer. It has its own memory ("do:"), apart from the quiz.
+  const HIDE_MS = 5000;
+  function startMove(ci, mime) {
+    if (timeUp()) return go("bye");
+    state = { view: "move", cat: ci, total: mime ? 5 : MOVE_ROUNDS, r: 0, score: 0, asked: {}, wrong: {}, fixed: {}, mime: !!mime };
+    if (mime) { state.only = MIME[CATS[ci].id]; state.mem = "do:"; }
     window.scrollTo(0, 0);
     sfx("drum");
-    ready.then(() => setTimeout(() => nextMove(), 700));
+    const mine = state;
+    ready.then(() => setTimeout(() => { if (state === mine) nextMove(); }, 700));
   }
   function nextMove(queued) {
     state.target = pickTarget(CATS[state.cat], state);
+    state.shown = !state.mime;
     render(); giveMove(queued);
+    if (state.mime) { const mine = state, r = state.r; setTimeout(() => { if (state === mine && state.r === r) reveal(); }, HIDE_MS); }
   }
   function giveMove(queued) {
     const item = CATS[state.cat].items[state.target];
     chick.classList.remove("hop"); void chick.offsetWidth; chick.classList.add("hop");
-    bubbleText.textContent = item[0]; bubbleText.hidden = false;
-    clearTimeout(sayTimer); sayTimer = setTimeout(() => { bubbleText.hidden = true; }, 3500);
     say(item[0], { queue: !!queued });
+  }
+  function reveal() {
+    if (state.shown) return;
+    state.shown = true;
+    const cat = CATS[state.cat], pic = document.getElementById("mpic");
+    if (pic) { pic.innerHTML = picHTML(cat, cat.items[state.target]); sfx("pop"); }
   }
   function renderMove() {
     const cat = CATS[state.cat], item = cat.items[state.target];
     $screen.innerHTML = header(cat) +
-      '<div class="ask"><button type="button" class="speaker" id="speaker" aria-label="Écouter">' + img("Speaker high volume") + "</button>" +
-      '<div class="q">' + (prefs.word ? esc(item[0]) : "") + '</div><div class="progress">' + stars(state) + "</div></div>" +
-      '<div class="big move-card"><span class="pic">' + picHTML(cat, item) + "</span></div>" +
-      '<button type="button" class="btn go done-btn" id="done" aria-label="J\'ai fait">' + img("Check mark button") + "</button>";
-    document.getElementById("back").onclick = () => { bubbleText.hidden = true; go("home"); };
+      '<div class="ask"><button type="button" class="speaker" id="speaker" aria-label="Écouter">' + img("speaker") + "</button>" +
+      '<div class="q">' + (prefs.word ? esc(item[0]) : "") + sub(item[0]) + '</div><div class="progress">' + stars(state) + "</div></div>" +
+      '<button type="button" class="big move-card" id="mcard" aria-label="Voir l\'image"><span class="pic" id="mpic">' + (state.shown ? picHTML(cat, item) : img("listen", "ear")) + "</span></button>" +
+      '<button type="button" class="btn go done-btn" id="done" aria-label="J\'ai fait">' + img("check") + "</button>";
+    document.getElementById("mcard").onclick = () => { if (state.shown) giveMove(); else reveal(); };
+    document.getElementById("back").onclick = () => { if (state.mime) go("cat", { cat: state.cat }); else go("home"); };
     document.getElementById("speaker").onclick = () => giveMove();
     const done = document.getElementById("done");
     done.onclick = () => {
       if (done.disabled) return; done.disabled = true;
-      state.score++; sfx("yay");
-      const t = item[0]; record(t, true); state.asked[t] = (state.asked[t] || 0) + 1;
-      party(done);
+      state.score++; cheer();
+      const t = (state.mem || "") + item[0]; record(t, true); state.asked[t] = (state.asked[t] || 0) + 1;
+      const mine = state;
       setTimeout(() => {
-        if (state.view !== "move") return;
+        if (state !== mine) return;
         state.r++;
-        if (state.r >= state.total) { addStars(state.score); go("win", { cat: state.cat, score: state.score, move: true }); }
+        if (state.r >= state.total) { addStars(state.score); go("win", { cat: state.cat, score: state.score, move: true, mime: state.mime }); }
         else nextMove();
       }, 1300);
     };
@@ -613,10 +703,8 @@ body.flash .app { animation: flashy .6s ease-out; }
 
   function renderHome() {
     $screen.innerHTML =
-      '<button type="button" class="hello ol" id="hi">' + img("Waving hand") + "<span>Bonjour !</span></button>" +
       '<div class="grid">' + CATS.map((c, i) =>
-        '<button type="button" class="tile" data-i="' + i + '">' + coverImg(c, "cv") + '<span class="fr">' + esc(c.fr) + "</span></button>").join("") + "</div>";
-    document.getElementById("hi").onclick = e => { bounce(e.currentTarget); sfx("boing"); burst(null, 120, ["Waving hand", "Sparkles"], 12); };
+        '<button type="button" class="tile" data-i="' + i + '">' + coverImg(c, "cv") + '<span class="fr">' + esc(c.short) + sub(c.short) + "</span></button>").join("") + "</div>";
     $screen.querySelectorAll(".tile").forEach(t => t.onclick = () => {
       const i = +t.dataset.i;
       if (CATS[i].type === "move") return startMove(i);
@@ -626,17 +714,19 @@ body.flash .app { animation: flashy .6s ease-out; }
     });
   }
 
-  const header = cat => '<div class="row"><button type="button" class="back" id="back" aria-label="Retour">←</button><h2 class="ol">' + coverImg(cat, "cv") + esc(cat.fr) + "</h2></div>";
+  const header = cat => '<div class="row"><button type="button" class="back" id="back" aria-label="Retour">←</button><h2 class="ol">' + coverImg(cat, "cv") + "<span>" + esc(cat.short) + sub(cat.short) + "</span></h2></div>";
 
   function renderCat() {
     const cat = CATS[state.cat];
     $screen.innerHTML = header(cat) +
       '<div class="modes">' +
-      '<button type="button" class="mode look" id="look" aria-label="Regarde">' + img("Eyes") + "</button>" +
-      '<button type="button" class="mode play" id="play" aria-label="Joue">' + img("Video game") + "</button></div>";
+      '<button type="button" class="mode look" id="look" aria-label="Regarde">' + img("book") + "</button>" +
+      '<button type="button" class="mode play" id="play" aria-label="Joue">' + img("play") + "</button>" +
+      (MIME[cat.id] ? '<button type="button" class="mode mime" id="mime" aria-label="Fais-le">' + img("mime") + "</button>" : "") + "</div>";
     document.getElementById("back").onclick = () => go("home");
     document.getElementById("look").onclick = () => { sfx("whoosh"); go("learn", { cat: state.cat, idx: 0 }); sayCurrent(); };
     document.getElementById("play").onclick = () => { sfx("drum"); startGame(state.cat); };
+    if (MIME[cat.id]) document.getElementById("mime").onclick = () => startMove(state.cat, true);
   }
 
   const sayCurrent = () => { const c = CATS[state.cat]; ready.then(() => say(c.items[state.idx][0])); };
@@ -647,9 +737,9 @@ body.flash .app { animation: flashy .6s ease-out; }
       '<div class="learn">' +
       '<button type="button" class="arrow" id="prev" aria-label="Précédent"' + (state.idx === 0 ? " disabled" : "") + ">◀</button>" +
       '<button type="button" class="big" id="card" aria-label="' + esc(item[0]) + '"><span class="pic">' + picHTML(cat, item) + "</span>" +
-      (prefs.word ? '<span class="word">' + esc(item[0]) + "</span>" : "") +
-      '<span class="hint">' + img("Speaker high volume") + "</span></button>" +
-      '<button type="button" class="arrow" id="next" aria-label="Suivant">' + (state.idx === n - 1 ? img("Video game") : "▶") + "</button></div>" +
+      (prefs.word || lang ? '<span class="word">' + (prefs.word ? esc(item[0]) : "") + sub(item[0]) + "</span>" : "") +
+      '<span class="hint">' + img("speaker") + "</span></button>" +
+      '<button type="button" class="arrow" id="next" aria-label="Suivant">' + (state.idx === n - 1 ? img("play") : "▶") + "</button></div>" +
       '<div class="dots">' + cat.items.map((_, i) => '<i class="' + (i === state.idx ? "on" : "") + '"></i>').join("") + "</div>";
     document.getElementById("back").onclick = () => go("cat", { cat: state.cat });
     const card = document.getElementById("card");
@@ -657,12 +747,13 @@ body.flash .app { animation: flashy .6s ease-out; }
     document.getElementById("prev").onclick = () => { if (state.idx > 0) { state.idx--; render(); sayCurrent(); } };
     document.getElementById("next").onclick = () => {
       if (state.idx < n - 1) { state.idx++; render(); sayCurrent(); }
-      else { sfx("drum"); rain(20); startGame(state.cat); }
+      else { sfx("drum"); startGame(state.cat); }
     };
   }
 
   // ----- Game: hear a phrase, tap its picture -----
   function startGame(ci, queued) {
+    if (timeUp()) return go("bye");
     state = { view: "game", cat: ci, total: ROUNDS, r: 0, score: 0, extra: 0, locked: false, asked: {}, wrong: {}, fixed: {} };
     window.scrollTo(0, 0);
     ready.then(() => setupRound(queued));
@@ -691,8 +782,8 @@ body.flash .app { animation: flashy .6s ease-out; }
   function renderGame() {
     const cat = CATS[state.cat], item = cat.items[state.target];
     $screen.innerHTML = header(cat) +
-      '<div class="ask"><button type="button" class="speaker" id="speaker" aria-label="Écouter">' + img("Speaker high volume") + "</button>" +
-      '<div class="q">' + (prefs.word ? esc(askText(cat, item[0])) : "") + "</div>" +
+      '<div class="ask"><button type="button" class="speaker" id="speaker" aria-label="Écouter">' + img("speaker") + "</button>" +
+      '<div class="q">' + (prefs.word ? esc(askText(cat, item[0])) : "") + sub(item[0]) + "</div>" +
       '<div class="progress" aria-label="Étoiles">' + stars(state) + "</div></div>" +
       '<div class="opts' + (state.options.length === 3 ? " three" : "") + '">' +
       state.options.map(i => '<button type="button" class="opt" data-i="' + i + '" aria-label="' + esc(cat.items[i][0]) + '">' + picHTML(cat, cat.items[i]) + "</button>").join("") +
@@ -706,14 +797,13 @@ body.flash .app { animation: flashy .6s ease-out; }
     const cat = CATS[state.cat], target = state.target, i = +btn.dataset.i, t = cat.items[target][0];
     if (i === target) {
       state.locked = true;
-      btn.classList.add("right"); sfx("yay");
+      btn.classList.add("right"); cheer();
       $screen.querySelectorAll(".opt").forEach(b => { if (b !== btn) b.classList.add("fade"); });
       record(t, state.firstTry);
       if (state.wrong[t] && state.firstTry) state.fixed[t] = true;   // only counts when asked again later
       state.asked[t] = (state.asked[t] || 0) + 1;
       state.score = Math.min(state.score + 1, state.total);
       const prog = $screen.querySelectorAll(".progress img"); if (prog[state.score - 1]) prog[state.score - 1].classList.add("on");
-      party(btn);
       await say(t);   // hear the phrase once more with the right picture
       setTimeout(() => {
         if (state.view !== "game") return;
@@ -728,26 +818,49 @@ body.flash .app { animation: flashy .6s ease-out; }
     } else {
       // lock while the hint plays so fast repeated taps don't pile up audio
       state.locked = true;
+      const helped = !state.firstTry;   // second mistake on this question: show him the answer
       if (state.firstTry) { state.firstTry = false; state.wrong[t] = true; }
       const round = state.r;
       btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
-      sfx("bwomp"); bounce(chick);
-      setTimeout(() => { say(askText(cat, t)); if (state.view === "game" && state.r === round) state.locked = false; }, 700);
+      sfx("hmm"); bounce(chick);
+      setTimeout(() => {
+        say(askText(cat, t));
+        if (helped && state.view === "game" && state.r === round) { const ok = $screen.querySelector('.opt[data-i="' + target + '"]'); if (ok) { ok.classList.remove("help"); void ok.offsetWidth; ok.classList.add("help"); } }
+        if (state.view === "game" && state.r === round) state.locked = false;
+      }, 700);
     }
   }
 
   function renderWin() {
+    const m = state.mission = state.mission || pickMission(CATS[state.cat]);
     $screen.innerHTML =
-      '<div class="win">' + img("Trophy", "trophy") + '<h2 class="ol">Bravo !</h2>' +
-      '<div class="got">' + Array.from({ length: state.score }, () => img("Star")).join("") + "</div>" +
-      '<div class="actions"><button type="button" class="btn go" id="again" aria-label="Encore">' + img("Counterclockwise arrows button") + '</button><button type="button" class="btn" id="home" aria-label="Maison">' + img("House") + "</button></div></div>";
-    sfx("tada"); dance(); flash();
-    burst(null, null, null, 40); rain(50);
-    setTimeout(() => { burst(null, null, null, 40); sfx("yay"); }, 900);
-    setTimeout(() => { rain(50); sfx("pop"); }, 1600);
-    setTimeout(() => { burst(null, null, null, 40); sfx("tada"); }, 2400);
-    document.getElementById("again").onclick = () => state.move ? startMove(state.cat) : startGame(state.cat);
+      '<div class="win">' + img("trophy", "trophy") + '<h2 class="ol">Bravo !' + sub("Bravo !") + "</h2>" +
+      '<div class="got">' + Array.from({ length: state.score }, () => img("star")).join("") + "</div>" + missionHTML(m) +
+      '<div class="actions"><button type="button" class="btn go" id="again" aria-label="Encore">' + img("again") + '</button><button type="button" class="btn" id="home" aria-label="Maison">' + img("home") + "</button></div></div>";
+    document.getElementById("mission").onclick = () => say(m[0]);
+    document.getElementById("again").onclick = () => state.move ? startMove(state.cat, state.mime) : startGame(state.cat);
     document.getElementById("home").onclick = () => go("home");
+    if (state.party) return;            // redrawn by a settings change: no second party
+    state.party = true;
+    sfx("tada"); dance(); rain(36);     // the one big celebration of the game
+    const mine = state;
+    setTimeout(() => { if (state === mine) say(m[0]); }, 2200);
+  }
+
+  // ----- End of the session: Poussin says goodbye and gives a last mission -----
+  function renderBye() {
+    const m = state.mission = state.mission || pickMission(null);
+    $screen.innerHTML =
+      '<div class="win bye">' + img("wave", "trophy") + '<h2 class="ol">À bientôt !' + sub("À bientôt !") + "</h2>" + missionHTML(m) +
+      '<button type="button" class="hold" id="hold"><span dir="' + rtl() + '">' + esc(T("Adulte : appuyez 2 secondes pour continuer")) + '</span></button></div>';
+    document.getElementById("mission").onclick = () => say(m[0]);
+    if (!state.said) { state.said = true; const mine = state; ready.then(() => { if (state === mine) { say(COMMON.chick[0]); say(m[0], { queue: true }); } }); }
+    const hold = document.getElementById("hold"); let timer = null;
+    const on = () => { if (timer) return; hold.classList.add("on"); timer = setTimeout(() => { newSession(); go("home"); }, 2000); };
+    const off = () => { clearTimeout(timer); timer = null; hold.classList.remove("on"); };
+    hold.onpointerdown = on; hold.onpointerup = hold.onpointerleave = hold.onpointercancel = hold.onblur = off;
+    hold.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); on(); } }; hold.onkeyup = off;
+    hold.oncontextmenu = e => e.preventDefault();
   }
 
   // ---------- Parent panel ----------
@@ -757,12 +870,16 @@ body.flash .app { animation: flashy .6s ease-out; }
     document.querySelectorAll("#" + id + " button").forEach(b => b.onclick = () => {
       prefs[key] = Number(b.dataset.v); store.set(key, prefs[key]); setSeg(id, prefs[key]);
       if (key === "speed") say("Bonjour !");
+      if (key === "sess" && state.view === "bye" && !timeUp()) go("home");
       if (key === "word" && state.view !== "home") render();
     });
   }
-  bindSeg("speedSeg", "speed"); bindSeg("optSeg", "opts"); bindSeg("wordSeg", "word");
-  const pBtn = document.getElementById("parentBtn"), panel = document.getElementById("panel");
+  bindSeg("speedSeg", "speed"); bindSeg("optSeg", "opts"); bindSeg("wordSeg", "word"); bindSeg("sessSeg", "sess");
+  const pBtn = document.getElementById("parentBtn");
   pBtn.onclick = () => { const open = panel.hidden; panel.hidden = !open; pBtn.setAttribute("aria-pressed", String(open)); pBtn.setAttribute("aria-expanded", String(open)); };
+  langs.firstChild.innerHTML = LANGS.concat([["", "Français"]]).map(l => '<button type="button" data-l="' + l[0] + '" lang="' + (l[0] || "fr") + '">' + l[1] + "</button>").join("");
+  document.getElementById("langBtn").onclick = () => langs.showModal();
+  langs.onclick = e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l, true); if (b || e.target === langs) langs.close(); };
   // full screen: Fullscreen API where it exists (Android, iPad, computers); iPhone gets the home-screen tip instead
   const fsBtn = document.getElementById("fsBtn"), root = document.documentElement;
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -770,17 +887,16 @@ body.flash .app { animation: flashy .6s ease-out; }
   const standalone = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone;
   if (canFs && !standalone) {
     fsBtn.hidden = false;
-    const sync = () => { const on = !!fsEl(); fsBtn.setAttribute("aria-pressed", String(on)); document.getElementById("fsTxt").textContent = on ? "Quitter" : "Plein écran"; };
+    const sync = () => { const on = !!fsEl(); fsBtn.setAttribute("aria-pressed", String(on)); fsBtn.setAttribute("aria-label", on ? "Quitter le plein écran" : "Plein écran"); document.getElementById("fsPath").setAttribute("d", on ? "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" : "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"); };
     fsBtn.onclick = () => {
       if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: "hide" }); if (r && r.catch) r.catch(() => {}); }
     };
     document.addEventListener("fullscreenchange", sync); document.addEventListener("webkitfullscreenchange", sync);
   } else if (!standalone) document.getElementById("iosTip").hidden = false;
-  document.getElementById("starChip").onclick = e => { sfx("ding"); dance(); const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, ["Star", "Glowing star"], 16); };
-
-  document.getElementById("starCount").textContent = prefs.stars;
-  render();
+  go("home");
+  // first visit: the phone's own language if it is one of ours
+  setLang(store.get("lang", (navigator.language || "").slice(0, 2)));
   // the egg wobbles until the voices are loaded, then Poussin hatches
   const loader = document.getElementById("loader"), t0 = Date.now();
   ready.then(() => new Promise(r => setTimeout(r, Math.max(0, 1300 - (Date.now() - t0))))).then(() => {

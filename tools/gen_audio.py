@@ -1,5 +1,5 @@
 # usage: python tools/gen_audio.py petit-francais.html audio/clips.json [--all]
-# Records every phrase of the /*DATA*/ block, all with the same young voice (the app uses sound effects for everything else).
+# Records every phrase of the /*DATA*/, /*COMMON*/ and /*MISSIONS*/ blocks, all with the same young voice (the app uses sound effects for everything else).
 # Output: one JSON {text: "data:audio/mpeg;base64,..."}. Clips that already exist are kept unless --all is given.
 import asyncio, base64, json, sys, os
 import edge_tts
@@ -9,6 +9,7 @@ redo = "--all" in sys.argv
 html = open(page, encoding="utf-8").read()
 cats = json.loads(html.split("/*DATA*/")[1].split("/*END*/")[0])
 common = json.loads(html.split("/*COMMON*/")[1].split("/*ENDCOMMON*/")[0])
+missions = json.loads(html.split("/*MISSIONS*/")[1].split("/*ENDMISSIONS*/")[0])
 
 BOY = ("fr-FR-EloiseNeural", "+6%", "-6Hz")
 TEACHER = ("fr-FR-VivienneMultilingualNeural", "+2%", "+4Hz")
@@ -19,6 +20,8 @@ jobs = {}
 for c in cats:
     for it in c["items"]:
         jobs[it[0]] = VOICE[c["v"]]
+for t in common["chick"] + [m[0] for ms in missions.values() for m in ms]:
+    jobs[t] = BOY
 
 old = {}
 if os.path.exists(out) and not redo:
