@@ -1,6 +1,7 @@
 # usage: python crop.py grid.png outDir name1 name2 name3 name4   ("-" skips a panel)
 import sys, os
 from PIL import Image, ImageChops
+SIZE = int(os.environ.get("SIZE", 400))   # the story pictures are larger: SIZE=600
 g, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
 im = Image.open(g).convert("RGB"); W, H = im.size
 os.makedirs(out, exist_ok=True)
@@ -18,5 +19,5 @@ for n, b in zip(names, boxes):
     p = p.crop(bb)
     s = max(p.size) + 24
     sq = Image.new("RGB", (s, s), (255, 255, 255)); sq.paste(p, ((s - p.size[0]) // 2, (s - p.size[1]) // 2))
-    sq.resize((400, 400), Image.LANCZOS).save(os.path.join(out, n + ".jpg"), quality=84)
+    sq.resize((SIZE, SIZE), Image.LANCZOS).save(os.path.join(out, n + ".jpg"), quality=84)
     print(n, os.path.getsize(os.path.join(out, n + ".jpg")))

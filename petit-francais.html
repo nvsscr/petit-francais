@@ -241,6 +241,13 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* ---------- Story ---------- */
+.story .pic img.main.photo { width: min(100%, 420px); }
+.story .word { min-height: 2.5em; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(1.5rem, 5.5vw, 2.2rem); animation: popin .3s; }
+.story .word.act { background: #FFF1C7; border-radius: 24px; padding: 4px 20px; }
+.story .word.act img { width: 54px; height: 54px; }
+.arrow.ready { animation: pulse 1.1s ease-in-out infinite; }
+
 /* ---------- First question: phone or computer ---------- */
 .device { flex: 1; display: grid; align-content: center; justify-items: center; gap: 22px; }
 .device h2 { margin: 0; font-size: 1.9rem; font-weight: 800; text-align: center; }
@@ -255,7 +262,6 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   .pc .app { max-width: 1240px; }
   .pc .grid { grid-template-columns: repeat(10, 1fr); max-width: clamp(640px, (100vh - 330px) * 2.1, 1180px); gap: 20px; margin: auto; }
   .pc .grid .tile { grid-column: span 2; }
-  .pc .grid .tile:nth-child(6) { grid-column: 2 / span 2; }   /* centres the row of four */
   .pc .tile .fr { font-size: 1.3rem; }
   .pc .tile, .pc .opt, .pc .mode { transition: transform .15s; }
   .pc .tile:hover, .pc .opt:hover, .pc .mode:hover, .pc .device button:hover { transform: translateY(-6px); }
@@ -263,6 +269,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   .pc .big { min-height: 0; }
   .pc .big .pic img.main.photo, .pc .move-card .ear { width: clamp(200px, 100vh - 470px, 460px); }
   .pc .move-card { min-height: 0; flex: none; }
+  .pc .story .pic img.main.photo { width: clamp(200px, 100vh - 476px, 560px); }
   .pc .move-card .ear, .pc .move-card .pic img.main.photo { width: clamp(180px, 100vh - 550px, 440px); }
   .pc .modes { max-width: 1000px; width: 100%; margin: auto; flex: none; }
   .pc .opts { grid-template-columns: repeat(var(--n, 2), minmax(0, 340px)); justify-content: center; }
@@ -289,6 +296,11 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   .tile img.cv { border-radius: 17px; }
   .tile .fr { font-size: .95rem; }
   .tile .tr { font-size: .72rem; }
+  .story-tile { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 16px; padding: 6px; }
+  .story-tile img.cv { width: 84px; }
+  .story-tile .fr { font-size: 1.35rem; }
+  .learn.story .big { min-height: 0; padding: 14px 10px; }
+  .story .pic img.main.photo { width: min(100%, 320px, 100vh - 520px); min-width: 200px; }
   .brand b { font-size: 1.15rem; white-space: normal; max-width: 5.2em; }
   .brand img { width: 46px; height: 46px; }
   .brand { gap: 6px; }
@@ -422,8 +434,20 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
       ["Compte tes doigts !", "hands", "Comptez avec lui, à voix haute."]],
     "bouge": [
       ["Danse avec quelqu'un !", "scene/danse.jpg", "Mettez votre musique préférée."],
-      ["Saute trois fois !", "scene/saute.jpg", "Comptez : un, deux, trois !"]]
+      ["Saute trois fois !", "scene/saute.jpg", "Comptez : un, deux, trois !"]],
+    "histoire": [
+      ["Joue à l'école avec quelqu'un !", "scene/histoire-8.jpg", "Vous faites la maîtresse."]]
   }/*ENDMISSIONS*/;
+  // The story: no right or wrong answer. Each scene says its lines, then asks for one gesture.
+  const STORY = /*STORY*/{ "short": "Histoire", "cover": "scene/histoire-1.jpg", "scenes": [
+    { "pic": "scene/histoire-1.jpg", "say": ["Bonjour maîtresse !"], "do": "Fais coucou !" },
+    { "pic": "scene/histoire-2.jpg", "say": ["J'enlève mon manteau"], "do": "Enlève ton manteau !" },
+    { "pic": "scene/histoire-3.jpg", "say": ["Je veux ma maman", "Maman va venir"], "do": "Fais-toi un gros câlin !" },
+    { "pic": "scene/histoire-4.jpg", "say": ["Tu veux jouer avec moi ?", "Oui"], "do": "Attrape le ballon !" },
+    { "pic": "scene/histoire-5.jpg", "say": ["On range !"], "do": "Range les jouets !" },
+    { "pic": "scene/histoire-6.jpg", "say": ["Maman est là !"], "do": "Fais-toi un gros câlin !" },
+    { "pic": "scene/histoire-7.jpg", "say": ["Au revoir maîtresse !"], "do": "Fais un bisou !" }
+  ] }/*ENDSTORY*/;
   // Teacher's instructions he can act out ("Fais-le" mode)
   const MIME = {
     maitresse: ["Écoute", "Regarde", "Chut !", "Assieds-toi", "Lève-toi", "Viens ici", "Donne la main", "On range !", "Lave-toi les mains", "Mets ton manteau", "Lève le doigt", "Doucement", "Arrête !"],
@@ -474,6 +498,8 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     chain = chain.then(() => my === token ? playClip(text) : null);
     return chain;
   }
+
+  say.stop = () => { token++; try { player.pause(); player.onended && player.onended(); } catch (e) {} };
 
   // ---------- Sound effects (Web Audio, no files) ----------
   // Kept easy on small ears: round sine notes like a toy marimba, nothing above about 1 kHz, no hiss,
@@ -676,7 +702,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     state = Object.assign({ view }, extra || {});
     render(); window.scrollTo(0, 0);
   }
-  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove, bye: renderBye, device: renderDevice })[state.view](); }
+  function render() { ({ home: renderHome, cat: renderCat, learn: renderLearn, game: renderGame, win: renderWin, move: renderMove, bye: renderBye, device: renderDevice, story: renderStory })[state.view](); }
   const stars = n => Array.from({ length: n.total }, (_, i) => '<img src="' + src("star") + '" alt="" class="' + (i < n.score ? "on" : "") + '">').join("");
 
   // ----- Bouge avec Poussin: Poussin gives a movement, he does it, then taps ✓ -----
@@ -735,6 +761,46 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     };
   }
 
+  // ----- Story: listen, do the gesture, turn the page. He goes at his own pace. -----
+  function startStory() {
+    if (timeUp()) return go("bye");
+    state = { view: "story", idx: 0, line: 0 };
+    window.scrollTo(0, 0); render(); tellScene();
+  }
+  const storyLines = () => { const s = STORY.scenes[state.idx]; return s.say.concat(s.do); };
+  async function tellScene() {
+    const mine = state, run = state.run = (state.run || 0) + 1, lines = storyLines(), live = () => state === mine && state.run === run;
+    await ready;
+    for (let i = 0; i < lines.length; i++) {
+      if (!live()) return;
+      state.line = i; showLine();
+      await say(lines[i]);
+      if (i < lines.length - 1) await new Promise(r => setTimeout(r, 600));
+    }
+    if (live()) { state.told = true; const n = document.getElementById("next"); if (n) n.classList.add("ready"); dance(); }
+  }
+  function showLine() {
+    const lines = storyLines(), t = lines[state.line], w = document.getElementById("line"); if (!w) return;
+    const act = state.line === lines.length - 1;
+    w.className = "word" + (act ? " act" : "");
+    w.innerHTML = (act ? img("mime") : "") + "<span>" + (prefs.word ? esc(t) : "") + sub(t) + "</span>";
+  }
+  function renderStory() {
+    const n = STORY.scenes.length, s = STORY.scenes[state.idx], last = state.idx === n - 1;
+    $screen.innerHTML = '<div class="row"><button type="button" class="back" id="back" aria-label="Retour">←</button><h2 class="ol"><span>' + esc(STORY.short) + sub(STORY.short) + "</span></h2></div>" +
+      '<div class="learn story">' +
+      '<button type="button" class="arrow" id="prev" aria-label="Précédent"' + (state.idx === 0 ? " disabled" : "") + ">◀</button>" +
+      '<button type="button" class="big" id="card" aria-label="Écouter encore"><span class="pic"><img src="' + s.pic + '" alt="" class="main photo" draggable="false"></span><span class="word" id="line"></span></button>' +
+      '<button type="button" class="arrow' + (state.told ? " ready" : "") + '" id="next" aria-label="Suivant">' + (last ? img("check") : "▶") + "</button></div>" +
+      '<div class="dots">' + STORY.scenes.map((_, i) => '<i class="' + (i === state.idx ? "on" : "") + '"></i>').join("") + "</div>";
+    showLine();
+    const turn = d => { state.idx += d; state.line = 0; state.told = false; sfx("whoosh"); render(); tellScene(); };
+    document.getElementById("back").onclick = () => { state.run = 0; say.stop(); go("home"); };
+    document.getElementById("card").onclick = () => tellScene();
+    document.getElementById("prev").onclick = () => { if (state.idx > 0) turn(-1); };
+    document.getElementById("next").onclick = () => { if (!last) turn(1); else { say.stop(); go("win", { story: true, score: 0, mission: MISSIONS.histoire[0] }); } };
+  }
+
   // ----- Very first screen: phone or computer? Remembered, and can be changed in the settings. -----
   function setDevice(d) {
     prefs.dev = d; store.set("dev", d);
@@ -750,9 +816,10 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 
   function renderHome() {
     $screen.innerHTML =
-      '<div class="grid">' + CATS.map((c, i) =>
+      '<div class="grid"><button type="button" class="tile story-tile" id="story"><img class="cv" src="' + STORY.cover + '" alt="" draggable="false"><span class="fr">' + esc(STORY.short) + sub(STORY.short) + "</span></button>" + CATS.map((c, i) =>
         '<button type="button" class="tile" data-i="' + i + '">' + coverImg(c, "cv") + '<span class="fr">' + esc(c.short) + sub(c.short) + "</span></button>").join("") + "</div>";
-    $screen.querySelectorAll(".tile").forEach(t => t.onclick = () => {
+    document.getElementById("story").onclick = startStory;
+    $screen.querySelectorAll(".tile[data-i]").forEach(t => t.onclick = () => {
       const i = +t.dataset.i;
       if (CATS[i].type === "move") return startMove(i);
       sfx("whoosh"); bounce(t);
@@ -899,7 +966,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
       '<div class="got">' + Array.from({ length: state.score }, () => img("star")).join("") + "</div>" + missionHTML(m) +
       '<div class="actions"><button type="button" class="btn go" id="again" aria-label="Encore">' + img("again") + '</button><button type="button" class="btn" id="home" aria-label="Maison">' + img("home") + "</button></div></div>";
     document.getElementById("mission").onclick = () => say(m[0]);
-    document.getElementById("again").onclick = () => state.move ? startMove(state.cat, state.mime) : startGame(state.cat);
+    document.getElementById("again").onclick = () => state.story ? startStory() : state.move ? startMove(state.cat, state.mime) : startGame(state.cat);
     document.getElementById("home").onclick = () => go("home");
     if (state.party) return;            // redrawn by a settings change: no second party
     state.party = true;
