@@ -55,7 +55,8 @@ Missions are in the `/*MISSIONS*/` block of `petit-francais.html`: `["spoken tex
 1. Add the item to a category in the `/*DATA*/` block of `petit-francais.html`: `["French text", "", "scene/file.jpg"]`.
 2. Add a 400×400 picture in `scene/`.
 3. Add its translations in `tools/translations.py` (it stops if one is missing), then run `python tools/translations.py`.
-4. Re-record the audio:
+4. After changing pictures, voices or translations, raise `VER` in the page so browsers load the new files.
+5. Re-record the audio:
 
    ```bash
    python tools/gen_audio.py petit-francais.html audio/clips.json

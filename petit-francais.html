@@ -454,6 +454,8 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     classe: ["On chante !", "On dessine", "Ferme les yeux", "Mets tes chaussons", "Bois de l'eau", "Mouche ton nez"]
   };
   const ROUNDS = 6;
+  // Raise VER whenever pictures, voices or translations change: browsers then drop the copies they had kept.
+  const VER = "?v=2", pic = p => p + VER;
   const src = n => "art/" + n + ".webp";
   const img = (n, cls) => '<img src="' + src(n) + '" alt=""' + (cls ? ' class="' + cls + '"' : "") + ' draggable="false">';
 
@@ -466,12 +468,17 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 
   // ---------- Voice: recorded clips, robot voice only as a fallback ----------
   const clips = {};          // text -> data URI, every voice in one file
-  const ready = fetch("audio/clips.json").then(r => r.ok ? r.json() : {}).then(m => Object.assign(clips, m)).catch(() => {});
+  const getClips = how => fetch("audio/clips.json" + VER, how).then(r => r.ok ? r.json() : {}).then(m => Object.assign(clips, m)).catch(() => {});
+  const ready = getClips();
+  // A phrase without a recording usually means the browser kept an old file: fetch it afresh before letting the robot voice speak.
+  let lastFetch = 0;
+  const refreshClips = () => Date.now() - lastFetch < 30e3 ? Promise.resolve() : (lastFetch = Date.now(), Promise.race([getClips({ cache: "reload" }), new Promise(r => setTimeout(r, 5000))]));
   const loadClips = () => ready;
   const player = new Audio();
   player.preload = "auto";
   let chain = Promise.resolve(), token = 0;
-  function playClip(text) {
+  async function playClip(text) {
+    if (!clips[text]) { const my = token; await ready; if (!clips[text]) await refreshClips(); if (my !== token) return; }
     return new Promise(resolve => {
       const uri = clips[text];
       if (!uri) return fallbackTTS(text).then(resolve);
@@ -547,9 +554,9 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  const coverImg = (c, cls) => '<img src="' + (c.coverArt ? src(c.coverArt) : c.coverScene) + '" alt="" class="' + cls + (c.coverArt ? " ico" : "") + '" draggable="false">';
+  const coverImg = (c, cls) => '<img src="' + (c.coverArt ? src(c.coverArt) : pic(c.coverScene)) + '" alt="" class="' + cls + (c.coverArt ? " ico" : "") + '" draggable="false">';
   // warm the cache so drawings appear instantly in lessons and games
-  setTimeout(() => { const seen = new Set(); CATS.forEach(c => c.items.forEach(it => { if (it[2] && !seen.has(it[2])) { seen.add(it[2]); new Image().src = it[2]; } })); }, 2500);
+  setTimeout(() => { const seen = new Set(); CATS.forEach(c => c.items.forEach(it => { if (it[2] && !seen.has(it[2])) { seen.add(it[2]); new Image().src = pic(it[2]); } })); }, 2500);
   const picKey = it => it[2] || it[1];
   function picHTML(cat, item) {
     if (cat.type === "color") return '<span class="blob" style="--c:' + item[1] + '"></span>';
@@ -557,7 +564,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
       const n = +item[1];
       return '<span class="num"><span class="digit">' + n + '</span><span class="apples">' + Array.from({ length: n }, () => img("apple")).join("") + "</span></span>";
     }
-    return '<img src="' + item[2] + '" alt="" class="main photo" draggable="false">';
+    return '<img src="' + pic(item[2]) + '" alt="" class="main photo" draggable="false">';
   }
   const askText = (cat, word) => word;   // the question is just the phrase itself
   function addStars(n) { prefs.stars += n; store.set("stars", prefs.stars); }
@@ -654,7 +661,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   async function setLang(l, save) {
     l = known(l);
     let d = {};
-    if (l) { try { const r = await fetch("lang/" + l + ".json"); if (!r.ok) throw 0; d = await r.json(); } catch (e) { return; } }
+    if (l) { try { const r = await fetch("lang/" + l + ".json" + VER); if (!r.ok) throw 0; d = await r.json(); } catch (e) { return; } }
     lang = l; dict = d;
     if (save) store.set("lang", l);
     document.getElementById("langCode").textContent = l ? l.toUpperCase() : "";
@@ -690,8 +697,8 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     lastMission = m[0]; return m;
   }
   function missionHTML(m) {
-    const k = m[1], pic = k[0] === "#" ? '<span class="blob" style="--c:' + k + '"></span>' : /^scene/.test(k) ? '<img src="' + k + '" alt="" class="main photo" draggable="false">' : img(k, "main");
-    return '<button type="button" class="mission" id="mission" aria-label="' + esc(m[0]) + '">' + pic + "<b>" + esc(m[0]) + sub(m[0]) + '</b><span class="tip" dir="' + rtl() + '">' + esc(T("Avec un adulte :") + " " + T(m[2])) + "</span></button>";
+    const k = m[1], shot = k[0] === "#" ? '<span class="blob" style="--c:' + k + '"></span>' : /^scene/.test(k) ? '<img src="' + pic(k) + '" alt="" class="main photo" draggable="false">' : img(k, "main");
+    return '<button type="button" class="mission" id="mission" aria-label="' + esc(m[0]) + '">' + shot + "<b>" + esc(m[0]) + sub(m[0]) + '</b><span class="tip" dir="' + rtl() + '">' + esc(T("Avec un adulte :") + " " + T(m[2])) + "</span></button>";
   }
 
   // ---------- Screens ----------
@@ -790,7 +797,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
     $screen.innerHTML = '<div class="row"><button type="button" class="back" id="back" aria-label="Retour">←</button><h2 class="ol"><span>' + esc(STORY.short) + sub(STORY.short) + "</span></h2></div>" +
       '<div class="learn story">' +
       '<button type="button" class="arrow" id="prev" aria-label="Précédent"' + (state.idx === 0 ? " disabled" : "") + ">◀</button>" +
-      '<button type="button" class="big" id="card" aria-label="Écouter encore"><span class="pic"><img src="' + s.pic + '" alt="" class="main photo" draggable="false"></span><span class="word" id="line"></span></button>' +
+      '<button type="button" class="big" id="card" aria-label="Écouter encore"><span class="pic"><img src="' + pic(s.pic) + '" alt="" class="main photo" draggable="false"></span><span class="word" id="line"></span></button>' +
       '<button type="button" class="arrow' + (state.told ? " ready" : "") + '" id="next" aria-label="Suivant">' + (last ? img("check") : "▶") + "</button></div>" +
       '<div class="dots">' + STORY.scenes.map((_, i) => '<i class="' + (i === state.idx ? "on" : "") + '"></i>').join("") + "</div>";
     showLine();
@@ -816,7 +823,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
 
   function renderHome() {
     $screen.innerHTML =
-      '<div class="grid"><button type="button" class="tile story-tile" id="story"><img class="cv" src="' + STORY.cover + '" alt="" draggable="false"><span class="fr">' + esc(STORY.short) + sub(STORY.short) + "</span></button>" + CATS.map((c, i) =>
+      '<div class="grid"><button type="button" class="tile story-tile" id="story"><img class="cv" src="' + pic(STORY.cover) + '" alt="" draggable="false"><span class="fr">' + esc(STORY.short) + sub(STORY.short) + "</span></button>" + CATS.map((c, i) =>
         '<button type="button" class="tile" data-i="' + i + '">' + coverImg(c, "cv") + '<span class="fr">' + esc(c.short) + sub(c.short) + "</span></button>").join("") + "</div>";
     document.getElementById("story").onclick = startStory;
     $screen.querySelectorAll(".tile[data-i]").forEach(t => t.onclick = () => {
@@ -870,7 +877,7 @@ img.main.photo { border-radius: 24px; background: #fff; filter: none; box-shadow
   // French, not on telling two similar drawings apart. One line per family; a picture can be in several.
   const ALIKE = [
     "ca-va mal tombe fait-mal triste", "maman triste au-revoir maman-va-venir papa", "manger cantine assiette gouter faim non veux-pas",
-    "crayon dessine bravo fini", "chaussures chaussons atsem", "saute content danse comme-moi encore", "cours marche attends-moi recre viens-ici",
+    "crayon dessine bravo fini", "chaussures chaussons atsem", "saute content danse comme-moi encore", "cours marche attends-moi recre viens-ici", "leve-toi viens-ici ca-va", "faim non eau", "attention tombe", "leve-doigt jouer",
     "leve-bras leve-toi leve-doigt moi-aussi content", "toboggan attends recre cour ecole", "oiseau tourne une-jambe", "doudou fatigue sieste",
     "eau soif", "partage mon-tour jouer pardon", "ballon jouer-avec-moi recre", "arrete attention tape-pas", "oui merci s-il-te-plait dis-merci",
     "aide-moi manteau", "bonjour au-revoir maitresse", "donne-la-main rang copains", "chante danse", "accroupis assieds-toi touche-pieds leve-toi",
